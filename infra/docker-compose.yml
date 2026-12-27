@@ -30,6 +30,24 @@ x-renap-environment: &renap-environment
   CLIENT_ID: ${CLIENT_ID:-}
   CLIENT_SECRET: ${CLIENT_SECRET:-}
 
+# Valores globales de las llamadas entre servicios: tiempos máximos, reintentos, CircuitBreaker y SAGA.
+# Los usa todo servicio que llame a otro por HTTP.
+x-resilience-environment: &resilience-environment
+  CLIENTES_TIEMPO_CONEXION: ${CLIENTES_TIEMPO_CONEXION:-2s}
+  CLIENTES_TIEMPO_RESPUESTA: ${CLIENTES_TIEMPO_RESPUESTA:-2s}
+  REINTENTOS_MAX_INTENTOS: ${REINTENTOS_MAX_INTENTOS:-3}
+  REINTENTOS_ESPERA_INICIAL: ${REINTENTOS_ESPERA_INICIAL:-500ms}
+  REINTENTOS_MULTIPLICADOR: ${REINTENTOS_MULTIPLICADOR:-2}
+  CIRCUITO_VENTANA: ${CIRCUITO_VENTANA:-10}
+  CIRCUITO_MINIMO_LLAMADAS: ${CIRCUITO_MINIMO_LLAMADAS:-5}
+  CIRCUITO_PORCENTAJE_FALLOS: ${CIRCUITO_PORCENTAJE_FALLOS:-50}
+  CIRCUITO_ESPERA_ABIERTO: ${CIRCUITO_ESPERA_ABIERTO:-10s}
+  CIRCUITO_LLAMADAS_PRUEBA: ${CIRCUITO_LLAMADAS_PRUEBA:-2}
+  SAGA_INTERVALO: ${SAGA_INTERVALO:-2s}
+  SAGA_MARGEN: ${SAGA_MARGEN:-30s}
+  SAGA_ESPERA_INICIAL: ${SAGA_ESPERA_INICIAL:-5s}
+  SAGA_ESPERA_MAXIMA: ${SAGA_ESPERA_MAXIMA:-1m}
+
 x-service-depends-on: &service-depends-on
   postgres:
     condition: service_healthy
@@ -180,8 +198,13 @@ services:
     container_name: electionsgt-padron
     restart: unless-stopped
     environment:
-      <<: [*service-environment, *renap-environment]
+      <<: [*service-environment, *renap-environment, *resilience-environment]
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_padron
+      # Solo para pruebas y la calificación: permite simular la fecha en /api/clock/padron
+      RELOJ_CONFIGURABLE: ${RELOJ_CONFIGURABLE:-false}
+      # "demo" hace fallar el padrón de los CUI indicados, para mostrar la compensación de la SAGA
+      SPRING_PROFILES_ACTIVE: ${PADRON_PERFIL:-}
+      DEMO_CUI_FALLO: ${DEMO_CUI_FALLO:-}
     ports:
       - "8084:8084"
     depends_on:
@@ -218,7 +241,7 @@ services:
     container_name: electionsgt-notification
     restart: unless-stopped
     environment:
-      <<: *service-environment
+      <<: [*service-environment, *resilience-environment]
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_notifications
       MAIL_HOST: ${MAIL_HOST:-localhost}
       MAIL_PORT: ${MAIL_PORT:-1025}

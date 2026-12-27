@@ -17,7 +17,7 @@ ya está implementada.
 | [0014](0014-datos-de-otros-servicios.md) | Copias locales alimentadas por eventos | Aceptado | Sección 2, regla 3, y estrategia de datos |
 | [0015](0015-eventos-y-outbox.md) | Outbox, consumo idempotente y librería propia | Aceptado | Sección 6: riesgo de perder eventos |
 | [0016](0016-comunicacion-y-seguridad-entre-servicios.md) | HTTP con Eureka y JWT de servicio | Aceptado | Secciones 7, 9 y 11: ADR de comunicación y seguridad |
-| [0017](0017-resiliencia.md) | Tiempos, reintentos, CircuitBreaker y fallback | Propuesto | Secciones 7 y 11: ADR de resiliencia |
+| [0017](0017-resiliencia.md) | Tiempos, reintentos, CircuitBreaker y fallback | Aceptado | Secciones 7 y 11: ADR de resiliencia |
 | [0018](0018-escrutinio-despues-del-cierre.md) | Escrutinio al recibir `EleccionCerrada` | Aceptado | Sección 4 y privacidad del voto |
 | [0019](0019-integraciones-externas.md) | Dónde vive cada integración externa | Propuesto | «Arquitectura objetivo»: ubicación de integraciones |
 

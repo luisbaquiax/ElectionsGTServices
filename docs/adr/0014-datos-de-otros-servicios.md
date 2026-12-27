@@ -4,7 +4,7 @@
 
 Aceptado el 27 de diciembre de 2026.
 Implementado en `AdminElectoralService`, que publica los datos, y en la consulta del correo desde
-`NotificationService`. Faltan las copias de Padron y Voting.
+`NotificationService`, y en la copia de la elección de `PadronService`. Faltan las copias de Voting.
 
 ## Contexto
 

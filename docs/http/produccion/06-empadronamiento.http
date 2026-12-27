@@ -1,0 +1,378 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Requiere RELOJ_CONFIGURABLE=true en infra/.env.
+# Ejecute antes 01, 03, 04 y 05, en la misma base: usa su elección, sus tokens y su partido.
+# Los relojes quedan simulados: los usa 06b-saga-fallos.http.
+
+### 1. Inscribir candidatura a presidencia: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="cui"
+
+3615917650103
+--limite
+Content-Disposition: form-data; name="cargo"
+
+PRESIDENCIA
+--limite
+Content-Disposition: form-data; name="fotografia"; filename="foto.png"
+
+< ../archivos/foto.png
+--limite
+Content-Disposition: form-data; name="documento"; filename="documento.pdf"
+
+< ../archivos/documento.pdf
+--limite--
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+    client.global.set("presidencialId", response.body.id);
+%}
+
+### 2. Aprobarla: 200
+POST {{baseUrl}}/api/candidaturas/{{presidencialId}}/revisiones
+Authorization: Bearer {{tokenRevisor}}
+Content-Type: application/json
+
+{"estado": "APROBADO", "version": 0}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 3. Crear un centro en 0103: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "CV-0103",
+  "nombre": "Centro 0103",
+  "direccion": "Dirección de prueba",
+  "departamento": "01",
+  "municipio": "0103"
+}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 4. Su única mesa, con un solo lugar: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0103/mesas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"codigo": "M1", "capacidad": 1}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 5. Crear un centro en 0104: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "CV-0104",
+  "nombre": "Centro 0104",
+  "direccion": "Dirección de prueba",
+  "departamento": "01",
+  "municipio": "0104"
+}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 6. Su única mesa, con un solo lugar: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0104/mesas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"codigo": "M1", "capacidad": 1}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 7. Inscribir candidatura a la alcaldía de 0103: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="cui"
+
+3000377970104
+--limite
+Content-Disposition: form-data; name="cargo"
+
+ALCALDIA
+--limite
+Content-Disposition: form-data; name="municipio"
+
+0103
+--limite
+Content-Disposition: form-data; name="fotografia"; filename="foto.png"
+
+< ../archivos/foto.png
+--limite
+Content-Disposition: form-data; name="documento"; filename="documento.pdf"
+
+< ../archivos/documento.pdf
+--limite--
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+    client.global.set("alcaldeId", response.body.id);
+%}
+
+### 8. Aprobarla: 200
+POST {{baseUrl}}/api/candidaturas/{{alcaldeId}}/revisiones
+Authorization: Bearer {{tokenRevisor}}
+Content-Type: application/json
+
+{"estado": "APROBADO", "version": 0}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 9. Inscribir candidatura a la alcaldía de 0104: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="cui"
+
+3769802570107
+--limite
+Content-Disposition: form-data; name="cargo"
+
+ALCALDIA
+--limite
+Content-Disposition: form-data; name="municipio"
+
+0104
+--limite
+Content-Disposition: form-data; name="fotografia"; filename="foto.png"
+
+< ../archivos/foto.png
+--limite
+Content-Disposition: form-data; name="documento"; filename="documento.pdf"
+
+< ../archivos/documento.pdf
+--limite--
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+    client.global.set("alcaldeId", response.body.id);
+%}
+
+### 10. Aprobarla: 200
+POST {{baseUrl}}/api/candidaturas/{{alcaldeId}}/revisiones
+Authorization: Bearer {{tokenRevisor}}
+Content-Type: application/json
+
+{"estado": "APROBADO", "version": 0}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 11. Simular la fecha en AdminElectoralService, tras el límite de candidaturas: 200
+PUT {{baseUrl}}/api/clock
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"dateTime": "2027-03-02T08:00:00"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 12. Simular la misma fecha en PadronService: 200
+PUT {{baseUrl}}/api/clock/padron
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"dateTime": "2027-03-02T08:00:00"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 13. Programar la elección: 200
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "PROGRAMADA"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 14. Registrar a un residente de Guatemala: 201
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{"cui": "{{cuiVotante}}", "correo": "{{correoVotante}}", "contrasena": "{{clave}}"}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 15. Login del votante: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{cuiVotante}}", "contrasena": "{{clave}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenVotante", response.body.token);
+%}
+
+### 16. Empadronarse: 201, con el centro y la mesa
+# Antes, espere 3 segundos: la elección llega a PadronService en un evento. Si responde 404
+# eleccion-no-encontrada, repita la petición.
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenVotante}}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 17. Empadronarse dos veces: 409
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenVotante}}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código ya-empadronado", () =>
+        client.assert(response.body.codigo === "ya-empadronado", "Otro código de error"));
+%}
+
+### 18. Consultar mi asignación: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenVotante}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 19. Mis solicitudes, con el estado de la SAGA: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/solicitudes
+Authorization: Bearer {{tokenVotante}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("SAGA COMPLETADA", () =>
+        client.assert(response.body[0].estado === "COMPLETADA", "No coincide"));
+%}
+
+### 20. Ejecuciones de la SAGA con sus pasos, administrador: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPLETADA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Cinco pasos", () =>
+        client.assert(response.body.contenido[0].pasos.length === 5, "No coincide"));
+%}
+
+### 21. Ejecuciones con rol ciudadano: 403
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones
+Authorization: Bearer {{tokenVotante}}
+
+> {%
+    client.test("Responde 403", () =>
+        client.assert(response.status === 403, "Respondió " + response.status));
+    client.test("Código acceso-denegado", () =>
+        client.assert(response.body.codigo === "acceso-denegado", "Otro código de error"));
+%}
+
+### 22. Padrón de un municipio, administrador: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/padron?municipio=0101
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 23. Padrón con rol ciudadano: 403
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/padron
+Authorization: Bearer {{tokenVotante}}
+
+> {%
+    client.test("Responde 403", () =>
+        client.assert(response.status === 403, "Respondió " + response.status));
+    client.test("Código acceso-denegado", () =>
+        client.assert(response.body.codigo === "acceso-denegado", "Otro código de error"));
+%}
+
+### 24. Ocupación por mesa, administrador: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/ocupacion?nivel=MESA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 25. Residente de un municipio sin centros: 422
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Responde 422", () =>
+        client.assert(response.status === 422, "Respondió " + response.status));
+    client.test("Código municipio-sin-centros", () =>
+        client.assert(response.body.codigo === "municipio-sin-centros", "Otro código de error"));
+%}
+
+### 26. Directo a PadronService, sin token: 401
+GET {{urlPadron}}/api/elecciones/{{eleccion}}/empadronamiento
+
+> {%
+    client.test("Responde 401", () =>
+        client.assert(response.status === 401, "Respondió " + response.status));
+    client.test("Código no-autenticado", () =>
+        client.assert(response.body.codigo === "no-autenticado", "Otro código de error"));
+%}
+
+### 27. Directo a PadronService, sin permiso: 403
+GET {{urlPadron}}/api/elecciones/{{eleccion}}/padron
+Authorization: Bearer {{tokenVotante}}
+
+> {%
+    client.test("Responde 403", () =>
+        client.assert(response.status === 403, "Respondió " + response.status));
+    client.test("Código acceso-denegado", () =>
+        client.assert(response.body.codigo === "acceso-denegado", "Otro código de error"));
+%}
