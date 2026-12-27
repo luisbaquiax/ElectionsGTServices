@@ -4,7 +4,8 @@
 
 Aceptado el 27 de diciembre de 2026.
 Implementado: rutas del Gateway, validación en cada servicio, credencial de servicio y traza por HTTP.
-Pendiente: los endpoints internos.
+También los endpoints internos, la llamada de `NotificationService` a `Users` y las de `PadronService` a las
+reservas.
 
 ## Contexto
 

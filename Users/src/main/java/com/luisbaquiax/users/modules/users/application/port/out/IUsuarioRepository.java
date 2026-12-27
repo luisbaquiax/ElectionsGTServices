@@ -10,6 +10,8 @@ public interface IUsuarioRepository {
 
     Optional<Usuario> buscarPorUsername(String username);
 
+    Optional<Usuario> buscarPorCui(String cui);
+
     /** Lanza {@code ConflictException} si el username o el CUI ya tienen cuenta. */
     Usuario guardar(Usuario usuario);
 }

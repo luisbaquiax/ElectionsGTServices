@@ -22,7 +22,7 @@ CREATE TABLE padron.election_ref (
 --   COMPENSANDO -> falló o quedó incierta la reserva; falta confirmar la liberación
 --   COMPLETADA  -> reserva y padrón vigentes
 --   COMPENSADA  -> el lugar quedó liberado
---   FALLIDA     -> terminó antes de intentar la reserva: no hay nada que compensar
+--   FALLIDA     -> terminó sin ningún lugar reservado: no hay nada que compensar
 CREATE TABLE padron.registration_saga (
     id              UUID         PRIMARY KEY,                   -- saga_id que recibe AdminElectoralService
     election_id     BIGINT       NOT NULL REFERENCES padron.election_ref (election_id),
@@ -82,8 +82,10 @@ CREATE TABLE padron.voter_registration (
     citizen_cui       CHAR(13)     NOT NULL,
     table_id          BIGINT       NOT NULL,                    -- AdminElectoralService (sin FK)
     table_code        VARCHAR(30)  NOT NULL,                    -- datos de la mesa al momento de la reserva
+    center_code       VARCHAR(30)  NOT NULL,
     center_name       VARCHAR(150) NOT NULL,
     center_address    VARCHAR(250) NOT NULL,
+    department_code   CHAR(2)      NOT NULL,
     municipality_code CHAR(4)      NOT NULL,                    -- residencia verificada en RENAP
     enabled           BOOLEAN      NOT NULL,                    -- habilitación verificada en RENAP
     verified_at       TIMESTAMPTZ  NOT NULL,
@@ -91,6 +93,7 @@ CREATE TABLE padron.voter_registration (
     CONSTRAINT uq_voter_registration UNIQUE (election_id, citizen_cui),   -- un empadronamiento por elección
     CONSTRAINT uq_voter_registration_saga UNIQUE (saga_id),
     CONSTRAINT ck_voter_registration_cui CHECK (citizen_cui ~ '^[0-9]{13}$'),
+    CONSTRAINT ck_voter_registration_dep CHECK (department_code ~ '^[0-9]{2}$'),
     CONSTRAINT ck_voter_registration_mun CHECK (municipality_code ~ '^[0-9]{4}$')
 );
 CREATE INDEX ix_voter_registration_table ON padron.voter_registration (table_id);

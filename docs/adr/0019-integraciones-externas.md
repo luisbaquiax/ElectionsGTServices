@@ -2,7 +2,7 @@
 
 ## Estado
 
-Propuesto. Implementado en `Users`. Amplía el ADR 0004, que sigue vigente.
+Propuesto. Implementado en `Users` y `AdminElectoralService`. Amplía el ADR 0004, que sigue vigente.
 
 ## Contexto
 

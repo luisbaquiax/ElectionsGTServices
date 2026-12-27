@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{correo/layout :: layout(~{::main})}">
+<body>
+<main>
+    <p th:if="${anterior == null}">
+        Recibimos su solicitud de inscripción de <span th:text="${tramite}">partido</span>.
+    </p>
+    <p th:unless="${anterior == null}">
+        Recibimos la corrección de su solicitud de inscripción de <span th:text="${tramite}">partido</span>.
+    </p>
+    <table role="presentation" cellpadding="0" cellspacing="0">
+        <tr th:replace="~{correo/layout :: fila('Nombre', ${nombre})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Siglas', ${siglas})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Cargo', ${cargo})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Código de municipio', ${municipio})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Estado anterior', ${anterior})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Estado', ${estado})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Fecha', ${fecha})}"></tr>
+    </table>
+    <p>Le avisaremos por este medio cuando se revise.</p>
+</main>
+</body>
+</html>

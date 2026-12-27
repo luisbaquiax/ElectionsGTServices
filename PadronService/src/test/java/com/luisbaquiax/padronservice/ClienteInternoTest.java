@@ -1,6 +1,6 @@
 package com.luisbaquiax.padronservice;
 
-import com.luisbaquiax.padronservice.shared.config.web.FiltroTraza;
+import com.luisbaquiax.padronservice.modules.shared.internal.config.web.FiltroTraza;
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;

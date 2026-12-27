@@ -1,0 +1,64 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Requiere RELOJ_CONFIGURABLE=true en infra/.env.
+# Cada servicio tiene su propio reloj: /api/clock cambia el de AdminElectoralService y
+# /api/clock/padron y /api/clock/voting, los de PadronService y VotingService. Al reiniciar un servicio,
+# su reloj vuelve a la hora real.
+
+### 1. Login del administrador: 200, guarda el token
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{admin}}", "contrasena": "{{claveAdmin}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenAdmin", response.body.token);
+%}
+
+### 2. Simular una fecha, en hora de Guatemala: 200
+PUT {{baseUrl}}/api/clock
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"dateTime": "2027-06-27T07:00:00"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 3. Consultar el reloj: 200
+GET {{baseUrl}}/api/clock
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 4. Volver a la hora real: 200
+POST {{baseUrl}}/api/clock/reset
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 5. Consultar el reloj de PadronService: 200
+GET {{baseUrl}}/api/clock/padron
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 6. Consultar el reloj de VotingService: 200
+GET {{baseUrl}}/api/clock/voting
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}

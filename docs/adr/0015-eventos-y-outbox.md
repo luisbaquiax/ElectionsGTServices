@@ -3,7 +3,8 @@
 ## Estado
 
 Aceptado el 27 de diciembre de 2026.
-Implementado: la librería `EventsElectionsGt` v1.0.0 y el evento `CuentaRegistrada` de `Users`.
+Implementado: la librería `EventsElectionsGt` v1.0.0, `CuentaRegistrada` de `Users`, los seis eventos y
+el consumidor de `AdminElectoralService`, y los cinco consumidores de `NotificationService`.
 
 ## Contexto
 

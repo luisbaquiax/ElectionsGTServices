@@ -1,0 +1,6 @@
+# Claves y correo de quien ejecuta las pruebas
+http-client.private.env.json
+
+# Archivos que descargan los .http
+descargas/*
+!descargas/.gitkeep
