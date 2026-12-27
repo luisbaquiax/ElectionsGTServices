@@ -2,8 +2,9 @@
 
 ## Estado
 
-Propuesto en lo que toca a `PadronService`: faltan el CircuitBreaker y los reintentos de la reserva.
-Implementado y probado en `NotificationService`: tiempos máximos, reintentos y fallback.
+Aceptado el 27 de diciembre de 2026.
+Implementado y probado en `PadronService` (CircuitBreaker y reintentos), `NotificationService` (fallback) y el
+Gateway, que no reintenta.
 
 ## Contexto
 
@@ -11,7 +12,7 @@ Toda llamada HTTP a otro servicio necesita un tiempo máximo y reintentos cohere
 exige un CircuitBreaker en al menos una llamada y otro patrón en otra (sección 7). Solo hay dos relaciones
 HTTP entre servicios (ADR 0016).
 
-## Decisión propuesta
+## Decisión
 
 | Llamada | Patrón | Motivo |
 |---|---|---|
@@ -19,22 +20,28 @@ HTTP entre servicios (ADR 0016).
 | Obtener el correo (`NotificationService` → `Users`) | Fallback | Nadie espera la respuesta: la notificación sigue `PENDIENTE` y se reintenta después |
 | Liberar lugar (`PadronService` → `AdminElectoralService`) | Reintentos programados | Debe completarse aunque el circuito esté abierto |
 
-Valores iniciales, todos configurables:
+Valores por defecto. Son variables globales de `infra/.env`, comunes a los servicios que llaman a otros:
 
 | Parámetro | Valor |
 |---|---|
 | Tiempo de conexión | 2 s |
-| Tiempo de respuesta | 5 s |
-| Intentos por llamada | 3, con espera creciente |
+| Tiempo de respuesta | 2 s |
+| Intentos de la reserva | 3, con esperas de 0.5 y 1 s |
 | Apertura del circuito | 50 % de fallos en 10 llamadas, con un mínimo de 5 |
-| Espera con el circuito abierto | 10 s, y luego 3 llamadas de prueba |
+| Espera con el circuito abierto | 10 s, y luego 2 llamadas de prueba |
 
 - **Se reintenta:** 503, tiempo agotado y conexión rechazada.
-- **No se reintenta:** 400, 401, 403, 404 ni 409. Tampoco cuentan como fallo del circuito: el servicio respondió.
+- **No se reintenta:** 400, 401, 403, 404, 409 ni 422. Tampoco cuentan como fallo del circuito: el servicio respondió.
+- **Cuentan para el circuito:** los fallos de red, que no haya instancias en Eureka y cualquier 5xx. Un 500
+  cuenta, pero no se reintenta.
+- **Orden:** los reintentos van por fuera del circuito. Cada intento cuenta y, si se abre, no se insiste.
 - **Escrituras:** reservar y liberar se pueden reintentar porque son idempotentes por el id de la SAGA.
-- **Presupuesto total:** la solicitud completa tiene un máximo propio, para que los reintentos no sumen una
-  espera mayor que la del cliente o el Gateway.
-- **El Gateway no reintenta:** podría repetir escrituras que no son idempotentes, como un voto.
+- **Presupuesto total:** RENAP (5 s), la reserva con sus reintentos (7.5 s) y un intento de liberar (2 s) suman
+  14.5 s, menos que los 15 s del Gateway. Al cambiar un valor hay que conservar esa relación. Aunque el Gateway
+  corte antes, la SAGA termina igual.
+- **El Gateway no reintenta:** podría repetir escrituras que no son idempotentes, como un voto. Hubo que
+  desactivarlo: Apache HttpClient, que llega con el cliente de Eureka, repite por defecto cualquier petición
+  que recibe un 503, incluso un `POST`. Lo comprueba `SinReintentosTest`.
 
 | Situación | Respuesta |
 |---|---|
@@ -60,5 +67,5 @@ Valores iniciales, todos configurables:
 ## Consecuencias
 
 - Si algún intento de reserva se envió y no respondió, la SAGA compensa aunque el último error sea otro.
-- Se demuestra deteniendo `AdminElectoralService`: el circuito se abre, las solicitudes responden 503 sin
+- Se demuestra congelando `AdminElectoralService` (`06b-saga-fallos.http`): el circuito se abre, las solicitudes responden 503 sin
   esperar y se recupera al iniciarlo de nuevo.

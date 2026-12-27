@@ -28,15 +28,16 @@ Todos están en la versión 1.
 | `PartidoEnviado` | `adminelectoral.partido.enviado` | AdminElectoral | Notification |
 | `CandidaturaEnviada` | `adminelectoral.candidatura.enviada` | AdminElectoral | Notification |
 | `RevisionResuelta` | `adminelectoral.revision.resuelta` | AdminElectoral | Notification |
-| `EmpadronamientoConfirmado` | `padron.empadronamiento.confirmado` | Padron (por implementar) | Notification, Voting |
+| `EmpadronamientoConfirmado` | `padron.empadronamiento.confirmado` | Padron | Notification, Voting |
 | `EleccionProgramada` | `adminelectoral.eleccion.programada` | AdminElectoral | Padron, Voting |
 | `EleccionAbierta` | `adminelectoral.eleccion.abierta` | AdminElectoral | Voting |
 | `EleccionCerrada` | `adminelectoral.eleccion.cerrada` | AdminElectoral | Voting |
 
 `AdminElectoralService` ya consume `ResultadosDefinitivosPublicados` (`voting.resultados.publicados`) y solo usa
 `eleccionId`. `NotificationService` consume los cinco que le corresponden, por las colas
-`notifications.users.q`, `notifications.adminelectoral.q` y `notifications.padron.q`. Los consumidores de Padron y
-Voting se agregan al migrar esos servicios.
+`notifications.users.q`, `notifications.adminelectoral.q` y `notifications.padron.q`.
+`PadronService` consume `EleccionProgramada` por `padron.adminelectoral.q`. Los consumidores de Voting se agregan
+al migrar ese servicio.
 
 Un evento sin ninguna cola que lo reciba queda pendiente en el outbox y se reintenta, y los posteriores del
 mismo servicio esperan detrás de él.

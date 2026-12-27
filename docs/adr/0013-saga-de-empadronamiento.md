@@ -4,9 +4,7 @@
 
 Aceptado el 27 de diciembre de 2026. Reemplaza la transacción única del ADR 0006; el criterio para elegir
 la mesa no cambia.
-Implementado: reservar y liberar en `AdminElectoralService`. Falta la SAGA en `PadronService`.
-
-La respuesta síncrona al cliente está **propuesta** y falta confirmarla.
+Implementado y probado en `PadronService` (la SAGA) y en `AdminElectoralService` (reservar y liberar).
 
 ## Contexto
 
@@ -30,7 +28,7 @@ no responder a tiempo: en ese caso no se sabe si el lugar quedó ocupado.
 
 | Paso | Qué hace | Compensación |
 |---|---|---|
-| `VALIDAR_SOLICITUD` | Comprueba la elección, el plazo y que no exista otro empadronamiento | — |
+| `VALIDAR_SOLICITUD` | Comprueba la elección, el plazo y que no exista otro empadronamiento. Si falla, la SAGA no llega a crearse | — |
 | `VALIDAR_RENAP` | Comprueba existencia, habilitación, edad y municipio | — |
 | `RESERVAR_LUGAR` | Pide al monolito un lugar en el municipio de residencia | `LIBERAR_LUGAR` |
 | `REGISTRAR_PADRON` y `CONFIRMAR` | En una transacción local: padrón, SAGA `COMPLETADA` y evento `EmpadronamientoConfirmado` en el outbox | — |
@@ -53,11 +51,38 @@ INICIADA ──> COMPLETADA
   interrumpidas. La compensación se reintenta hasta confirmarse.
 - **Capacidad:** la fila de la mesa se bloquea antes de aplicar la regla del dominio, y la restricción de la
   base impide excederla. Un lugar reservado cuenta como ocupado.
-- **Respuesta (propuesta):** síncrona, con un tiempo máximo configurable. Conserva el contrato del Proyecto 1.
-  Si se agota el tiempo responde 504 y el ciudadano puede consultar el resultado. La alternativa es
-  `202 Accepted`, que evita la espera pero obliga al cliente a preguntar por el estado.
+- **Respuesta:** síncrona. El ciudadano recibe su mesa en la misma respuesta y se conserva el contrato del
+  Proyecto 1. Si la reserva no responde recibe 503 o 504, y en `GET …/empadronamiento/solicitudes` consulta
+  en qué terminó. La alternativa era `202 Accepted`, que evita la espera pero obliga a preguntar por el estado.
 - **Demostración:** una propiedad que solo existe en el perfil `demo` hace fallar el registro del padrón
   después de la reserva, para una lista de CUI configurados.
+
+### Transacciones
+
+`EmpadronarUseCase` no tiene `@Transactional`, porque llama a RENAP y al monolito (ADR 0004). Cada escritura es
+una transacción corta de `EmpadronarTransaccion`, un bean aparte:
+
+```text
+Tx 1  crear la SAGA INICIADA            (un índice único impide dos en curso)
+      consultar RENAP
+Tx 2  guardar que se va a reservar      (si el proceso cae, se sabe que hay que liberar)
+      reservar en AdminElectoralService
+Tx 3  padrón + SAGA COMPLETADA + EmpadronamientoConfirmado en el outbox
+```
+
+El `catch` de cada paso decide si la SAGA falla o se compensa, y relanza la misma excepción:
+
+| Respuesta de la reserva | SAGA | Ciudadano |
+|---|---|---|
+| Rechazo definitivo: sin cupo, municipio sin centros, plazo | `FALLIDA` | 409 o 422 con ese motivo |
+| 5xx, tiempo agotado, conexión rechazada o servicio ausente en Eureka | `COMPENSANDO` | 503 o 504 |
+| Circuito abierto: no se envió | `FALLIDA` | 503 |
+
+- Se intenta liberar una vez dentro de la solicitud. Si falla, lo repite el proceso programado, sin límite de
+  intentos y con esperas crecientes.
+- Cada transacción bloquea la fila de la SAGA y la lee de nuevo. Una solicitud que tardó más que el margen no
+  puede completar una SAGA que ya se compensó.
+- Si se perdió la respuesta de la base al confirmar la Tx 3, la SAGA ya aparece `COMPLETADA` y no se libera.
 
 ## Consecuencias
 

@@ -1,6 +1,6 @@
 package com.luisbaquiax.padronservice;
 
-import com.luisbaquiax.padronservice.shared.config.clientes.TokenServicio;
+import com.luisbaquiax.padronservice.modules.shared.internal.config.clientes.TokenServicio;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

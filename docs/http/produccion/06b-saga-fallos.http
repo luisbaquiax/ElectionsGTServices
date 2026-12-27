@@ -1,0 +1,196 @@
+# Compensación de la SAGA y CircuitBreaker. Ejecute antes 06-empadronamiento.http.
+#
+# Antes de empezar, ponga en infra/.env:
+#   PADRON_PERFIL=demo
+#   DEMO_CUI_FALLO=3615917650103     (el valor de cuiCompensacion)
+#   CIRCUITO_MINIMO_LLAMADAS=3       (una sola solicitud, con sus tres intentos, abre el circuito)
+# y ejecute en infra: docker compose up -d padron-service
+# Al terminar, vuelva a los valores normales y repita el comando.
+
+### 1. Simular la fecha en PadronService, que se reinició: 200
+PUT {{baseUrl}}/api/clock/padron
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"dateTime": "2027-03-02T08:00:00"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 2. Registrar al ciudadano cuyo registro fallará: 201
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{"cui": "{{cuiCompensacion}}", "correo": "compensacion@example.com", "contrasena": "{{clave}}"}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 3. Su login: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{cuiCompensacion}}", "contrasena": "{{clave}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenCompensacion", response.body.token);
+%}
+
+### 4. El padrón falla después de reservar: 503
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenCompensacion}}
+
+> {%
+    client.test("Responde 503", () =>
+        client.assert(response.status === 503, "Respondió " + response.status));
+    client.test("Código fallo-de-demostracion", () =>
+        client.assert(response.body.codigo === "fallo-de-demostracion", "Otro código de error"));
+%}
+
+### 5. Su solicitud quedó COMPENSADA: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/solicitudes
+Authorization: Bearer {{tokenCompensacion}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("SAGA COMPENSADA", () =>
+        client.assert(response.body[0].estado === "COMPENSADA", "No coincide"));
+%}
+
+### 6. Los pasos, con LIBERAR_LUGAR al final: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPENSADA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Lugar liberado", () =>
+        client.assert(response.body.contenido[0].pasos.at(-1).paso === "LIBERAR_LUGAR", "No coincide"));
+%}
+
+### 7. No está en el padrón: 404
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenCompensacion}}
+
+> {%
+    client.test("Responde 404", () =>
+        client.assert(response.status === 404, "Respondió " + response.status));
+    client.test("Código empadronamiento-no-encontrado", () =>
+        client.assert(response.body.codigo === "empadronamiento-no-encontrado", "Otro código de error"));
+%}
+
+### 8. El lugar está libre en CV-0103: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/ocupacion?nivel=MESA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 9. Registrar al ciudadano que encontrará el servicio caído: 201
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{"cui": "{{cuiCircuito}}", "correo": "circuito@example.com", "contrasena": "{{clave}}"}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 10. Su login: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{cuiCircuito}}", "contrasena": "{{clave}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenCircuito", response.body.token);
+%}
+
+### 11. La reserva no responde: 504, tras tres intentos
+# Antes, en infra: docker compose pause admin-electoral-service
+# "pause" lo congela sin reiniciarlo, así que conserva su reloj simulado. Tarda unos 9 segundos.
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenCircuito}}
+
+> {%
+    client.test("Responde 504", () =>
+        client.assert(response.status === 504, "Respondió " + response.status));
+    client.test("Código reserva-tiempo-agotado", () =>
+        client.assert(response.body.codigo === "reserva-tiempo-agotado", "Otro código de error"));
+%}
+
+### 12. Con el circuito abierto responde de inmediato: 503
+# Ejecútela antes de 10 segundos (CIRCUITO_ESPERA_ABIERTO).
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenCompensacion}}
+
+> {%
+    client.test("Responde 503", () =>
+        client.assert(response.status === 503, "Respondió " + response.status));
+    client.test("Código reservas-suspendidas", () =>
+        client.assert(response.body.codigo === "reservas-suspendidas", "Otro código de error"));
+%}
+
+### 13. La compensación pendiente: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPENSANDO
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Una COMPENSANDO", () =>
+        client.assert(response.body.total === 1, "No coincide"));
+%}
+
+### 14. Al volver el servicio, se compensa sola: 200
+# Antes, en infra: docker compose unpause admin-electoral-service
+# Espere 20 segundos: la liberación se reintenta con esperas de 5, 10, 20... segundos. Si aún está
+# COMPENSANDO, repita la petición.
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/solicitudes
+Authorization: Bearer {{tokenCircuito}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("SAGA COMPENSADA", () =>
+        client.assert(response.body[0].estado === "COMPENSADA", "No coincide"));
+%}
+
+### 15. El circuito se cierra y puede empadronarse: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenCircuito}}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 16. Volver a la hora real en AdminElectoralService: 200
+POST {{baseUrl}}/api/clock/reset
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 17. Volver a la hora real en PadronService: 200
+POST {{baseUrl}}/api/clock/padron/reset
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
