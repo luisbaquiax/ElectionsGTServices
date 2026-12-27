@@ -10,4 +10,6 @@ public interface UsuarioJpaRepository extends JpaRepository<UsuarioJpaEntity, Lo
     boolean existsByUsername(String username);
 
     Optional<UsuarioJpaEntity> findByUsername(String username);
+
+    Optional<UsuarioJpaEntity> findByCui(String cui);
 }

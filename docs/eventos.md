@@ -28,12 +28,15 @@ Todos están en la versión 1.
 | `PartidoEnviado` | `adminelectoral.partido.enviado` | AdminElectoral | Notification |
 | `CandidaturaEnviada` | `adminelectoral.candidatura.enviada` | AdminElectoral | Notification |
 | `RevisionResuelta` | `adminelectoral.revision.resuelta` | AdminElectoral | Notification |
+| `EmpadronamientoConfirmado` | `padron.empadronamiento.confirmado` | Padron (por implementar) | Notification, Voting |
 | `EleccionProgramada` | `adminelectoral.eleccion.programada` | AdminElectoral | Padron, Voting |
 | `EleccionAbierta` | `adminelectoral.eleccion.abierta` | AdminElectoral | Voting |
 | `EleccionCerrada` | `adminelectoral.eleccion.cerrada` | AdminElectoral | Voting |
 
 `AdminElectoralService` ya consume `ResultadosDefinitivosPublicados` (`voting.resultados.publicados`) y solo usa
-`eleccionId`. Los consumidores de la tabla se agregan al migrar cada servicio.
+`eleccionId`. `NotificationService` consume los cinco que le corresponden, por las colas
+`notifications.users.q`, `notifications.adminelectoral.q` y `notifications.padron.q`. Los consumidores de Padron y
+Voting se agregan al migrar esos servicios.
 
 Un evento sin ninguna cola que lo reciba queda pendiente en el outbox y se reintenta, y los posteriores del
 mismo servicio esperan detrás de él.
@@ -70,6 +73,17 @@ mismo servicio esperan detrás de él.
 {
   "tramite": "PARTIDO", "solicitudId": 5, "nombre": "Alianza", "representante": "1000000000101",
   "estado": "OBSERVADO", "motivo": "Logotipo ilegible", "revisadaEn": "2027-01-16T18:00:00Z"
+}
+```
+
+**EmpadronamientoConfirmado.** `NotificationService` no usa `eleccionId`, `municipio` ni `mesaId`; son para
+`VotingService`.
+
+```json
+{
+  "empadronamientoId": 3, "eleccionId": 1, "eleccion": "Elecciones 2027",
+  "ciudadano": "1000000000101", "municipio": "0101", "mesaId": 8, "mesa": "M-2",
+  "centro": "Escuela Central", "direccion": "Zona 1", "registradoEn": "2027-03-01T18:00:00Z"
 }
 ```
 

@@ -1,6 +1,6 @@
 package com.luisbaquiax.notificationservice;
 
-import com.luisbaquiax.notificationservice.shared.config.clientes.TokenServicio;
+import com.luisbaquiax.notificationservice.modules.shared.internal.config.clientes.TokenServicio;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -2,8 +2,8 @@
 
 ## Estado
 
-Propuesto. Los tiempos máximos de `PadronService` y `NotificationService` ya se pueden configurar. Faltan los
-reintentos, el CircuitBreaker y el fallback. Los valores se confirmarán con pruebas.
+Propuesto en lo que toca a `PadronService`: faltan el CircuitBreaker y los reintentos de la reserva.
+Implementado y probado en `NotificationService`: tiempos máximos, reintentos y fallback.
 
 ## Contexto
 
@@ -40,6 +40,16 @@ Valores iniciales, todos configurables:
 |---|---|
 | Conexión rechazada, 503 o circuito abierto | 503 |
 | Tiempo agotado | 504, y la SAGA libera el lugar |
+
+## Fallback en `NotificationService`
+
+- Una llamada a `Users` se repite hasta dos veces, con esperas de 300 y 600 ms.
+- Si aun así falla, la notificación sigue `PENDIENTE` y se vuelve a tomar después de la espera inicial. No gasta
+  uno de los intentos de envío, porque el correo no llegó a enviarse.
+- Un 404 es definitivo: no hay cuenta, y la notificación queda `FALLIDA`.
+- **Correo:** cada fallo de SMTP sí gasta un intento. La espera empieza en 10 s y se duplica, hasta un máximo de
+  10 min. Al quinto fallo queda `FALLIDA` y el administrador puede reintentarla.
+- No lleva CircuitBreaker: el envío es un solo proceso en segundo plano y la espera ya limita las llamadas.
 
 ## Alternativas descartadas
 
