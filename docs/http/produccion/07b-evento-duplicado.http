@@ -1,0 +1,85 @@
+# Cliente HTTP de IntelliJ, ambiente "dev" o "demo". Ejecute antes el login del administrador.
+# Entrega dos veces el mismo evento, como haría RabbitMQ si se perdiera una confirmación, y comprueba que solo
+# produce una notificación y un correo. Publica por la consola de RabbitMQ porque el Gateway no expone eventos.
+# El evento es de prueba: no corresponde a una cuenta real. Se puede repetir; cada vez usa otro identificador.
+
+### 1. Primera entrega: 200
+< {%
+    const correo = "duplicado-" + Date.now() + "@example.com";
+    client.global.set("correoDuplicado", correo);
+    client.global.set("eventoDuplicado", JSON.stringify(JSON.stringify({
+        idEvento: $random.uuid,
+        tipoEvento: "CuentaRegistrada",
+        versionEvento: 1,
+        ocurridoEn: "2027-01-10T15:00:00Z",
+        servicioProductor: "users",
+        idAgregado: "999999",
+        traceId: "prueba-evento-duplicado",
+        datos: { usuarioId: 999999, correo: correo, registradaEn: "2027-01-10T15:00:00Z" }
+    })));
+%}
+POST {{urlRabbit}}/api/exchanges/%2F/electionsgt.eventos/publish
+Authorization: Basic {{usuarioRabbit}} {{claveRabbit}}
+Content-Type: application/json
+
+{
+  "routing_key": "users.cuenta.registrada",
+  "payload_encoding": "string",
+  "properties": { "content_type": "application/json", "delivery_mode": 2 },
+  "payload": {{eventoDuplicado}}
+}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Una cola recibió el evento", () =>
+        client.assert(response.body.routed === true, "Ninguna cola lo recibió"));
+%}
+
+### 2. Segunda entrega, con el mismo idEvento: 200
+POST {{urlRabbit}}/api/exchanges/%2F/electionsgt.eventos/publish
+Authorization: Basic {{usuarioRabbit}} {{claveRabbit}}
+Content-Type: application/json
+
+{
+  "routing_key": "users.cuenta.registrada",
+  "payload_encoding": "string",
+  "properties": { "content_type": "application/json", "delivery_mode": 2 },
+  "payload": {{eventoDuplicado}}
+}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Una cola recibió el evento", () =>
+        client.assert(response.body.routed === true, "Ninguna cola lo recibió"));
+%}
+
+### 3. Quedó una sola notificación: 200
+< {%
+    // Pausa de 4 segundos: el evento y el correo se procesan aparte.
+    const fin = Date.now() + 4000;
+    while (Date.now() < fin) {}
+%}
+GET {{baseUrl}}/api/notificaciones
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Una sola notificación", () => {
+        const correo = client.global.get("correoDuplicado");
+        const total = response.body.contenido.filter(n => n.destinatario === correo).length;
+        client.assert(total === 1, "Hay " + total);
+    });
+%}
+
+### 4. Se envió un solo correo: 200
+GET {{urlMailpit}}/api/v1/search?query=to:{{correoDuplicado}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Un solo correo", () =>
+        client.assert(response.body.messages_count === 1, "Hay " + response.body.messages_count));
+%}

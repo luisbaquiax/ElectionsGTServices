@@ -34,8 +34,9 @@ Todos los comandos se ejecutan **desde `ElectionsGTServices/infra`**.
    `MAIL_PASSWORD` con una contraseña de aplicación, `MAIL_SMTP_AUTH=true`, `MAIL_SMTP_STARTTLS=true` y
    `MAIL_REMITENTE` vacío. La demostración usa siempre Mailpit.
 3. Para los `.http` de producción, en `docs/http`: copiar `http-client.private.env.example.json` como
-   `http-client.private.env.json` y poner las mismas contraseñas de `ADMIN_PASSWORD` y `REVISOR1_PASSWORD`. Git
-   lo ignora. La demostración no lo necesita.
+   `http-client.private.env.json` y poner las mismas contraseñas de `ADMIN_PASSWORD` y `REVISOR1_PASSWORD`,
+   y `RABBITMQ_USER` y `RABBITMQ_PASSWORD` para `07b-evento-duplicado`. Git lo ignora. La demostración solo lo
+   necesita si se ejecuta `07b` en ella.
 
 ## 2. Demostración
 
@@ -98,12 +99,13 @@ En IntelliJ, elegir el ambiente `dev` y ejecutar en este orden, **sobre una base
 | 6 | `06-empadronamiento` | Programar la elección y SAGA correcta | 01, 03, 04, 05 |
 | 7 | `06b-saga-fallos` | Compensación y CircuitBreaker | 06 y los valores de abajo |
 | 8 | `07-notificaciones` | Registro de correos y reintentos | 01, 03, 05 |
-| 9 | `08-ciclo-completo` | Abrir, votar, cerrar, escrutar y publicar | 01, 03, 04, 05, 06 |
-| 10 | `09-consultar-resultados` | Resultados y PDF | 08 |
+| 9 | `07b-evento-duplicado` | El mismo evento dos veces: una notificación y un correo | 03 |
+| 10 | `08-ciclo-completo` | Abrir, votar, cerrar, escrutar y publicar | 01, 03, 04, 05, 06 |
+| 11 | `09-consultar-resultados` | Resultados y PDF | 08 |
 
 - **`06b` va después de `06`**, aunque IntelliJ pueda mostrarlo antes en la lista. Se puede omitir: `07` y `08` no
   lo necesitan. Pero no puede hacerse después de `08`, porque la elección ya estará publicada.
-- `02` y `09` se pueden repetir. Los demás crean datos: el recorrido completo se hace **una vez por base**.
+- `02`, `07b` y `09` se pueden repetir. Los demás crean datos: el recorrido completo se hace **una vez por base**.
 - Todos se pueden ejecutar completos, menos `06b-saga-fallos`, que va petición por petición porque necesita comandos
   en la terminal.
 
@@ -143,6 +145,12 @@ docker compose up -d
 
   ```bash
   docker compose logs --no-log-prefix | grep <valor>
+  ```
+
+- **Evento duplicado:** `produccion/07b-evento-duplicado` y, en los logs, `duplicado: se ignora`:
+
+  ```bash
+  docker compose logs --no-log-prefix notification-service | grep duplicado
   ```
 
 - **Correos enviados:** <http://localhost:8025>. Se pierden al recrear el contenedor; el registro queda en
