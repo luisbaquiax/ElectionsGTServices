@@ -4,6 +4,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -18,6 +20,8 @@ public class FiltroTraza extends OncePerRequestFilter {
     /** La misma clave que usa la librería de eventos. */
     public static final String CLAVE_MDC = "traceId";
 
+    private static final Logger LOG = LoggerFactory.getLogger(FiltroTraza.class);
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -27,11 +31,28 @@ public class FiltroTraza extends OncePerRequestFilter {
         String traceId = leer(request.getHeader(CABECERA));
         MDC.put(CLAVE_MDC, traceId);
         response.setHeader(CABECERA, traceId);
+        long inicio = System.nanoTime();
         try {
             chain.doFilter(request, response);
         } finally {
+            registrar(request, response, inicio);
             MDC.remove(CLAVE_MDC);
         }
+    }
+
+    /** Una línea por petición. Sin parámetros, cuerpo ni usuario: podrían llevar datos personales. */
+    private static void registrar(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            long inicio) {
+
+        if (request.getRequestURI().startsWith("/actuator"))
+            return;
+        LOG.info("{} {} -> {} ({} ms)",
+                request.getMethod(),
+                request.getRequestURI(),
+                response.getStatus(),
+                (System.nanoTime() - inicio) / 1_000_000);
     }
 
     /** Solo acepta UUID: un valor libre del cliente podría falsificar líneas de log. */

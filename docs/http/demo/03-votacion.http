@@ -1,0 +1,210 @@
+# Cliente HTTP de IntelliJ, ambiente "demo". Requiere el sistema levantado con docker-compose.demo.yml.
+# Votar, cerrar, escrutar y publicar. Se recorre una vez por base.
+# Ejecute las peticiones una por una: algunas esperan un evento de otro servicio, que tarda uno o dos
+# segundos. Si se adelanta, repita la petición.
+
+### 1. Login de un ciudadano que aún no vota: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{cuiVotante}}", "contrasena": "{{claveCiudadano}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenVotante", response.body.token);
+%}
+
+### 2. Login del administrador: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{admin}}", "contrasena": "{{claveAdmin}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenAdmin", response.body.token);
+%}
+
+### 3. Consultar mi papeleta: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/papeleta
+Authorization: Bearer {{tokenVotante}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("presidencia", response.body.presidencia[0].candidaturaId);
+%}
+
+### 4. Omitir un cargo: 400
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+Authorization: Bearer {{tokenVotante}}
+Content-Type: application/json
+
+{"selecciones": [{"cargo": "PRESIDENCIA", "votoEnBlanco": true}]}
+
+> {%
+    client.test("Responde 400", () =>
+        client.assert(response.status === 400, "Respondió " + response.status));
+    client.test("Código papeleta-incompleta", () =>
+        client.assert(response.body.codigo === "papeleta-incompleta", "Otro código de error"));
+%}
+
+### 5. Votar: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+Authorization: Bearer {{tokenVotante}}
+Content-Type: application/json
+
+{"selecciones": [
+  {"cargo": "PRESIDENCIA", "candidaturaId": {{presidencia}}},
+  {"cargo": "ALCALDIA", "votoEnBlanco": true}
+]}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 6. Votar dos veces: 409
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+Authorization: Bearer {{tokenVotante}}
+Content-Type: application/json
+
+{"selecciones": []}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código ya-voto", () =>
+        client.assert(response.body.codigo === "ya-voto", "Otro código de error"));
+%}
+
+### 7. Participación por departamento, sin autenticarse: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=DEPARTAMENTAL
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 8. Fin de la jornada: 200, guarda la fecha para el reloj
+GET {{baseUrl}}/api/elecciones/{{eleccion}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("cierre", response.body.calendario.cierreJornada.slice(0, 19));
+%}
+
+### 9. Simular el cierre en AdminElectoralService: 200
+PUT {{baseUrl}}/api/clock
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"dateTime": "{{cierre}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 10. La misma fecha en VotingService: 200
+PUT {{baseUrl}}/api/clock/voting
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"dateTime": "{{cierre}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 11. Cerrar la elección: 200
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "CERRADA"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 12. Verificar los totales: 200
+# Espere 3 segundos: el escrutinio empieza al llegar EleccionCerrada.
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/verificacion
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Los totales coinciden", () =>
+        client.assert(response.body.coincide === true, "No coincide"));
+%}
+
+### 13. Publicar los preliminares: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/publicaciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "PRELIMINAR"}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 14. Publicar los definitivos: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/publicaciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"estado": "DEFINITIVO"}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 15. La elección quedó publicada: 200
+# Espere 3 segundos: AdminElectoralService recibe ResultadosDefinitivosPublicados.
+GET {{baseUrl}}/api/elecciones/{{eleccion}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Está publicada", () =>
+        client.assert(response.body.estado === "PUBLICADA", "No coincide"));
+%}
+
+### 16. Resultados en PDF: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados
+Accept: application/pdf
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+>>! ../descargas/demo-resultados.pdf
+
+### 17. Volver a la hora real en AdminElectoralService: 200
+POST {{baseUrl}}/api/clock/reset
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 18. Volver a la hora real en VotingService: 200
+POST {{baseUrl}}/api/clock/voting/reset
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}

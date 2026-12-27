@@ -7,8 +7,10 @@ import com.luisbaquiax.notificationservice.modules.notifications.domain.models.O
 import com.luisbaquiax.notificationservice.modules.notifications.usecases.notificarrevision.application.NotificarRevisionCommand;
 import com.luisbaquiax.notificationservice.modules.notifications.usecases.notificarrevision.application.NotificarRevisionUseCase;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 class RevisionResueltaManejador implements ManejadorEvento<RevisionResuelta> {
@@ -22,6 +24,7 @@ class RevisionResueltaManejador implements ManejadorEvento<RevisionResuelta> {
 
     @Override
     public void manejar(SobreEvento<RevisionResuelta> evento) {
+        log.info("Evento {} recibido: {}", tipo().nombre(), evento.idEvento());
         RevisionResuelta datos = evento.datos();
         notificarRevision.ejecutar(new NotificarRevisionCommand(
                 new Origen(evento.idEvento(), evento.traceId()),

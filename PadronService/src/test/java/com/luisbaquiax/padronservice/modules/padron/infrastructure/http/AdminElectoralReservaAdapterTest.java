@@ -155,7 +155,7 @@ class AdminElectoralReservaAdapterTest {
 
     @Test
     void elTiempoAgotadoSeRepiteYResponde504() {
-        respuestas.add(new Respuesta(200, CORRECTA, 1_000));
+        respuestas.add(new Respuesta(200, CORRECTA, 2_500));
 
         assertThatThrownBy(this::reservar).isInstanceOf(ReservationTimeoutException.class);
         assertThat(llamadas).hasValue(3);
@@ -166,7 +166,7 @@ class AdminElectoralReservaAdapterTest {
     void siElCircuitoSeAbreEntreIntentosInformaElTiempoAgotado() {
         for (int i = 0; i < 4; i++)
             circuito().onError(0, TimeUnit.MILLISECONDS, new ResourceAccessException("sin red"));
-        respuestas.add(new Respuesta(200, CORRECTA, 1_000));
+        respuestas.add(new Respuesta(200, CORRECTA, 2_500));
 
         assertThatThrownBy(this::reservar).isInstanceOf(ReservationTimeoutException.class);
         assertThat(llamadas).hasValue(1);
@@ -241,7 +241,7 @@ class AdminElectoralReservaAdapterTest {
     /** Sustituye al balanceador: cambia el nombre lógico por la dirección del servidor local. */
     private AdminElectoralReservaAdapter adaptador(String destino) {
         JdkClientHttpRequestFactory conexiones = new JdkClientHttpRequestFactory();
-        conexiones.setReadTimeout(Duration.ofMillis(300));
+        conexiones.setReadTimeout(Duration.ofSeconds(1));
         RestClient cliente = RestClient.builder()
                 .requestFactory((uri, metodo) -> conexiones.createRequest(
                         URI.create(destino + uri.getPath()), metodo))

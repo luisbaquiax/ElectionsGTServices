@@ -8,8 +8,10 @@ import com.luisbaquiax.votingservice.modules.voting.domain.models.Municipio;
 import com.luisbaquiax.votingservice.modules.voting.usecases.registrareleccion.application.RegistrarEleccionCommand;
 import com.luisbaquiax.votingservice.modules.voting.usecases.registrareleccion.application.RegistrarEleccionUseCase;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 class EleccionProgramadaManejador implements ManejadorEvento<EleccionProgramada> {
@@ -23,6 +25,7 @@ class EleccionProgramadaManejador implements ManejadorEvento<EleccionProgramada>
 
     @Override
     public void manejar(SobreEvento<EleccionProgramada> evento) {
+        log.info("Evento {} recibido: {}", tipo().nombre(), evento.idEvento());
         EleccionProgramada datos = evento.datos();
         registrarEleccion.ejecutar(new RegistrarEleccionCommand(
                 datos.eleccionId(),

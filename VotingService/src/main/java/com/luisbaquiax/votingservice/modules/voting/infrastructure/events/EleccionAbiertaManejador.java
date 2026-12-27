@@ -6,8 +6,10 @@ import com.luisbaquiax.electionsgt.eventos.mensajeria.consumo.ManejadorEvento;
 import com.luisbaquiax.votingservice.modules.voting.usecases.abrireleccion.application.AbrirEleccionCommand;
 import com.luisbaquiax.votingservice.modules.voting.usecases.abrireleccion.application.AbrirEleccionUseCase;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 class EleccionAbiertaManejador implements ManejadorEvento<EleccionAbierta> {
@@ -21,6 +23,7 @@ class EleccionAbiertaManejador implements ManejadorEvento<EleccionAbierta> {
 
     @Override
     public void manejar(SobreEvento<EleccionAbierta> evento) {
+        log.info("Evento {} recibido: {}", tipo().nombre(), evento.idEvento());
         abrirEleccion.ejecutar(new AbrirEleccionCommand(evento.datos().eleccionId()));
     }
 }

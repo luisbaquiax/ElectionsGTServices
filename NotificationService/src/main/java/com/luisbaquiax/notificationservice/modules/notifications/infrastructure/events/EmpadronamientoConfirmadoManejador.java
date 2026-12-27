@@ -7,8 +7,10 @@ import com.luisbaquiax.notificationservice.modules.notifications.domain.models.O
 import com.luisbaquiax.notificationservice.modules.notifications.usecases.notificarempadronamiento.application.NotificarEmpadronamientoCommand;
 import com.luisbaquiax.notificationservice.modules.notifications.usecases.notificarempadronamiento.application.NotificarEmpadronamientoUseCase;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 class EmpadronamientoConfirmadoManejador implements ManejadorEvento<EmpadronamientoConfirmado> {
@@ -22,6 +24,7 @@ class EmpadronamientoConfirmadoManejador implements ManejadorEvento<Empadronamie
 
     @Override
     public void manejar(SobreEvento<EmpadronamientoConfirmado> evento) {
+        log.info("Evento {} recibido: {}", tipo().nombre(), evento.idEvento());
         EmpadronamientoConfirmado datos = evento.datos();
         notificarEmpadronamiento.ejecutar(new NotificarEmpadronamientoCommand(
                 new Origen(evento.idEvento(), evento.traceId()),

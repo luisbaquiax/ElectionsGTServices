@@ -6,8 +6,10 @@ import com.luisbaquiax.electionsgt.eventos.contrato.SobreEvento;
 import com.luisbaquiax.electionsgt.eventos.contrato.TipoEvento;
 import com.luisbaquiax.electionsgt.eventos.mensajeria.consumo.ManejadorEvento;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 class ResultadosDefinitivosPublicadosManejador
@@ -22,6 +24,7 @@ class ResultadosDefinitivosPublicadosManejador
 
     @Override
     public void manejar(SobreEvento<ResultadosDefinitivosPublicados> evento) {
+        log.info("Evento {} recibido: {}", tipo().nombre(), evento.idEvento());
         marcarPublicada.ejecutar(new MarcarPublicadaCommand(evento.datos().eleccionId()));
     }
 }

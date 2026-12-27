@@ -1,0 +1,126 @@
+# Cliente HTTP de IntelliJ, ambiente "demo". Requiere el sistema levantado con docker-compose.demo.yml.
+# Solo consultas: se pueden repetir.
+
+### 1. Login del administrador: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{admin}}", "contrasena": "{{claveAdmin}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenAdmin", response.body.token);
+%}
+
+### 2. Login del revisor: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{revisor}}", "contrasena": "{{claveRevisor}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenRevisor", response.body.token);
+%}
+
+### 3. Login de un ciudadano que ya votó: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username": "{{cuiYaVoto}}", "contrasena": "{{claveCiudadano}}"}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("tokenYaVoto", response.body.token);
+%}
+
+### 4. Candidaturas a la presidencia, sin autenticarse: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas?cargo=PRESIDENCIA
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Tres candidaturas", () =>
+        client.assert(response.body.total === 3, "No coincide"));
+%}
+
+### 5. Mi asignación de mesa: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenYaVoto}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 6. SAGA completadas, con sus pasos: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPLETADA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Cincuenta", () =>
+        client.assert(response.body.total === 50, "No coincide"));
+%}
+
+### 7. SAGA compensada: 200, el lugar se liberó
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPENSADA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Una", () =>
+        client.assert(response.body.total === 1, "No coincide"));
+%}
+
+### 8. SAGA fallida: 200, no había lugar que liberar
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=FALLIDA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Una", () =>
+        client.assert(response.body.total === 1, "No coincide"));
+%}
+
+### 9. Ocupación por mesa: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/ocupacion?nivel=MESA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 10. Notificaciones enviadas: 200
+GET {{baseUrl}}/api/notificaciones?estado=ENVIADA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 11. Notificaciones fallidas: 200, se puede reintentar
+GET {{baseUrl}}/api/notificaciones?estado=FALLIDA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 12. Empadronarse con la elección abierta: 409
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+Authorization: Bearer {{tokenYaVoto}}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+%}
