@@ -3,7 +3,8 @@
 ## Estado
 
 Aceptado el 27 de diciembre de 2026.
-Implementado en `AdminElectoralService`, que publica los datos. Faltan las copias de los consumidores.
+Implementado en `AdminElectoralService`, que publica los datos, y en la consulta del correo desde
+`NotificationService`. Faltan las copias de Padron y Voting.
 
 ## Contexto
 

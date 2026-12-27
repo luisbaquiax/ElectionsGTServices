@@ -34,6 +34,11 @@ class UsuarioPersistenceAdapter implements IUsuarioRepository {
     }
 
     @Override
+    public Optional<Usuario> buscarPorCui(String cui) {
+        return repositorio.findByCui(cui).map(UsuarioPersistenceMapper::aDominio);
+    }
+
+    @Override
     public Usuario guardar(Usuario usuario) {
         try {
             UsuarioJpaEntity guardado =

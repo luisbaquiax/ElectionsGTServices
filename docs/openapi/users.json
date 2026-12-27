@@ -17,6 +17,37 @@
     }
   ],
   "paths": {
+    "/internal/cuentas/contacto": {
+      "post": {
+        "tags": [
+          "Cuentas (interno)"
+        ],
+        "summary": "Correo de la cuenta de un ciudadano",
+        "operationId": "consultar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultarContactoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarContactoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/registro": {
       "post": {
         "tags": [
@@ -84,6 +115,27 @@
   },
   "components": {
     "schemas": {
+      "ConsultarContactoRequest": {
+        "type": "object",
+        "properties": {
+          "cui": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "[0-9]{13}"
+          }
+        },
+        "required": [
+          "cui"
+        ]
+      },
+      "ConsultarContactoResponse": {
+        "type": "object",
+        "properties": {
+          "correo": {
+            "type": "string"
+          }
+        }
+      },
       "RegistrarCiudadanoRequest": {
         "type": "object",
         "properties": {

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{correo/layout :: layout(~{::main})}">
+<body>
+<main>
+    <p>Su empadronamiento quedó confirmado. Este es su lugar de votación:</p>
+    <table role="presentation" cellpadding="0" cellspacing="0">
+        <tr th:replace="~{correo/layout :: fila('Estado', ${estado})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Elección', ${eleccion})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Centro', ${centro})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Dirección', ${direccion})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Mesa', ${mesa})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Fecha', ${fecha})}"></tr>
+    </table>
+</main>
+</body>
+</html>

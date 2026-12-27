@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{correo/layout :: layout(~{::main})}">
+<body>
+<main>
+    <p>Le damos la bienvenida. Su cuenta quedó registrada.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0">
+        <tr th:replace="~{correo/layout :: fila('Trámite', ${'Registro de cuenta'})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Estado', ${estado})}"></tr>
+        <tr th:replace="~{correo/layout :: fila('Fecha', ${fecha})}"></tr>
+    </table>
+    <p>Inicie sesión con su CUI y la contraseña que eligió.</p>
+</main>
+</body>
+</html>

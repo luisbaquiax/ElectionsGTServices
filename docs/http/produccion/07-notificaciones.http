@@ -1,0 +1,84 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Ejecute antes 01-acceso.http, el login del administrador y
+# 05-partidos-candidaturas.http, que generan los eventos. Cada correo tarda unos segundos en salir.
+
+### 1. Notificaciones recientes: 200
+GET {{baseUrl}}/api/notificaciones
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Hay notificaciones", () =>
+        client.assert(response.body.total > 0, "Todavía no hay notificaciones"));
+%}
+
+### 2. Enviadas: 200, guarda una
+GET {{baseUrl}}/api/notificaciones?estado=ENVIADA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("notificacionId", response.body.contenido[0].id);
+%}
+
+### 3. Reintentar una ya enviada: 409
+POST {{baseUrl}}/api/notificaciones/{{notificacionId}}/reintentos
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código notificacion-no-reintentable", () =>
+        client.assert(response.body.codigo === "notificacion-no-reintentable", "Otro código de error"));
+%}
+
+### 4. Pendientes, con sus intentos y el siguiente: 200
+GET {{baseUrl}}/api/notificaciones?estado=PENDIENTE
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 5. Fallidas: 200
+GET {{baseUrl}}/api/notificaciones?estado=FALLIDA
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 6. Reintentar una que no existe: 404
+POST {{baseUrl}}/api/notificaciones/999999/reintentos
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 404", () =>
+        client.assert(response.status === 404, "Respondió " + response.status));
+    client.test("Código notificacion-no-encontrada", () =>
+        client.assert(response.body.codigo === "notificacion-no-encontrada", "Otro código de error"));
+%}
+
+### 7. Un revisor no puede consultarlas: 403
+GET {{baseUrl}}/api/notificaciones
+Authorization: Bearer {{tokenRevisor}}
+
+> {%
+    client.test("Responde 403", () =>
+        client.assert(response.status === 403, "Respondió " + response.status));
+    client.test("Código acceso-denegado", () =>
+        client.assert(response.body.codigo === "acceso-denegado", "Otro código de error"));
+%}
+
+### 8. Sin token: 401
+GET {{baseUrl}}/api/notificaciones
+
+> {%
+    client.test("Responde 401", () =>
+        client.assert(response.status === 401, "Respondió " + response.status));
+    client.test("Código no-autenticado", () =>
+        client.assert(response.body.codigo === "no-autenticado", "Otro código de error"));
+%}
