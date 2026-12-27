@@ -1,6 +1,8 @@
 package com.luisbaquiax.gateway.handlers;
 
+import com.luisbaquiax.gateway.config.web.FiltroTraza;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Component;
@@ -23,6 +25,7 @@ public class ProblemDetailFactory {
         problem.setType(URI.create(TYPE_PREFIX + code));
         problem.setInstance(URI.create(request.getRequestURI()));
         problem.setProperty("codigo", code);
+        problem.setProperty("traceId", MDC.get(FiltroTraza.CLAVE_MDC));
         return problem;
     }
 }

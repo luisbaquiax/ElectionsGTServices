@@ -4,7 +4,7 @@
 # Las tablas las crea Flyway en cada servicio; el diseño está en docs/sql.
 set -euo pipefail
 
-SERVICIOS=(users polling census voting notifications)
+SERVICIOS=(users adminelectoral padron voting notifications)
 
 psql_admin() {
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres -c "$1"

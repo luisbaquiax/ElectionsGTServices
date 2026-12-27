@@ -126,6 +126,16 @@ services:
       <<: [*service-environment, *renap-environment]
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_users
       JWT_EXPIRATION: ${JWT_EXPIRATION:-1h}
+      # Personal precargado al arrancar
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      REVISOR1_USERNAME: ${REVISOR1_USERNAME:-}
+      REVISOR1_EMAIL: ${REVISOR1_EMAIL:-}
+      REVISOR1_PASSWORD: ${REVISOR1_PASSWORD:-}
+      REVISOR2_USERNAME: ${REVISOR2_USERNAME:-}
+      REVISOR2_EMAIL: ${REVISOR2_EMAIL:-}
+      REVISOR2_PASSWORD: ${REVISOR2_PASSWORD:-}
     ports:
       - "8082:8082"
     depends_on:
@@ -137,14 +147,14 @@ services:
       retries: 12
       start_period: 60s
 
-  polling-service:
-    build: ../PollingService
-    image: ${IMAGE_PREFIX:-electionsgt}/polling-service:${IMAGE_TAG:-0.0.1}
-    container_name: electionsgt-polling
+  admin-electoral-service:
+    build: ../AdminElectoralService
+    image: ${IMAGE_PREFIX:-electionsgt}/admin-electoral-service:${IMAGE_TAG:-0.0.1}
+    container_name: electionsgt-admin-electoral
     restart: unless-stopped
     environment:
       <<: [*service-environment, *renap-environment]
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_polling
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_adminelectoral
       MINIO_URL: http://minio:9000
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
@@ -162,14 +172,14 @@ services:
       retries: 12
       start_period: 60s
 
-  census-service:
-    build: ../CensusService
-    image: ${IMAGE_PREFIX:-electionsgt}/census-service:${IMAGE_TAG:-0.0.1}
-    container_name: electionsgt-census
+  padron-service:
+    build: ../PadronService
+    image: ${IMAGE_PREFIX:-electionsgt}/padron-service:${IMAGE_TAG:-0.0.1}
+    container_name: electionsgt-padron
     restart: unless-stopped
     environment:
       <<: [*service-environment, *renap-environment]
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_census
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_padron
     ports:
       - "8084:8084"
     depends_on:
