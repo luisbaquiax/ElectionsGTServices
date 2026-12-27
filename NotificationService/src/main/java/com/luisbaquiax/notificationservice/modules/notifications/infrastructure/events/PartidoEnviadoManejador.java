@@ -7,8 +7,10 @@ import com.luisbaquiax.notificationservice.modules.notifications.domain.models.O
 import com.luisbaquiax.notificationservice.modules.notifications.usecases.notificarpartido.application.NotificarPartidoCommand;
 import com.luisbaquiax.notificationservice.modules.notifications.usecases.notificarpartido.application.NotificarPartidoUseCase;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 class PartidoEnviadoManejador implements ManejadorEvento<PartidoEnviado> {
@@ -22,6 +24,7 @@ class PartidoEnviadoManejador implements ManejadorEvento<PartidoEnviado> {
 
     @Override
     public void manejar(SobreEvento<PartidoEnviado> evento) {
+        log.info("Evento {} recibido: {}", tipo().nombre(), evento.idEvento());
         PartidoEnviado datos = evento.datos();
         notificarPartido.ejecutar(new NotificarPartidoCommand(
                 new Origen(evento.idEvento(), evento.traceId()),

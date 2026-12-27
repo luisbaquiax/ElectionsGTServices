@@ -23,4 +23,5 @@ COPY --from=build /app/target/*.jar /app/app.jar
 
 EXPOSE 8081
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+# La opción evita avisos de la JVM en texto plano, fuera de los logs JSON (los causa XStream, de Eureka).
+ENTRYPOINT ["java", "--sun-misc-unsafe-memory-access=allow", "-jar", "/app/app.jar"]

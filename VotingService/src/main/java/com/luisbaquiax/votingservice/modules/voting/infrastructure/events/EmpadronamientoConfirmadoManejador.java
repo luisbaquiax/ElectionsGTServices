@@ -7,8 +7,10 @@ import com.luisbaquiax.votingservice.modules.shared.Cui;
 import com.luisbaquiax.votingservice.modules.voting.usecases.registrarvotante.application.RegistrarVotanteCommand;
 import com.luisbaquiax.votingservice.modules.voting.usecases.registrarvotante.application.RegistrarVotanteUseCase;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 class EmpadronamientoConfirmadoManejador implements ManejadorEvento<EmpadronamientoConfirmado> {
@@ -22,6 +24,7 @@ class EmpadronamientoConfirmadoManejador implements ManejadorEvento<Empadronamie
 
     @Override
     public void manejar(SobreEvento<EmpadronamientoConfirmado> evento) {
+        log.info("Evento {} recibido: {}", tipo().nombre(), evento.idEvento());
         EmpadronamientoConfirmado datos = evento.datos();
         registrarVotante.ejecutar(new RegistrarVotanteCommand(
                 datos.eleccionId(),

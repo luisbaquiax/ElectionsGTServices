@@ -46,6 +46,7 @@ compensación o un consumidor de eventos necesita llamar a otro servicio sin que
 - **Datos personales:** el CUI viaja en el cuerpo de las llamadas internas, no en la URL, para que no quede en
   los registros de acceso.
 - **Traza:** `X-Correlation-Id` se propaga por HTTP y en los mensajes, y aparece en los logs como `traceId`.
+  Los logs son JSON (formato ECS de Spring Boot): una línea por registro, con `service.name` y `traceId`.
 
 | Caso | Respuesta |
 |---|---|
