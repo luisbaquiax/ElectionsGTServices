@@ -1,6 +1,7 @@
 -- UsersService: cuentas y autenticación
 -- Base: bd_users · Usuario: svc_users
 -- Ningún otro servicio lee ni escribe estas tablas. Los ids de otros servicios no llevan FK.
+-- Diseño completo. Lo que se ejecuta está en Users/src/main/resources/db/migration.
 
 CREATE SCHEMA IF NOT EXISTS users;
 

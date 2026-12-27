@@ -39,8 +39,21 @@
         <jacoco.minimo.integracion>0.0</jacoco.minimo.integracion>
         <jacoco.minimo.ramas>0.80</jacoco.minimo.ramas>
         <jacoco.minimo.ramas.integracion>0.0</jacoco.minimo.ramas.integracion>
+        <events-elections.version>v1.0.0</events-elections.version>
     </properties>
+    <repositories>
+        <repository>
+            <id>jitpack.io</id>
+            <url>https://jitpack.io</url>
+        </repository>
+    </repositories>
     <dependencies>
+        <!-- Outbox, consumo idempotente y topología de RabbitMQ -->
+        <dependency>
+            <groupId>com.github.luisbaquiax</groupId>
+            <artifactId>EventsElectionsGt</artifactId>
+            <version>${events-elections.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>

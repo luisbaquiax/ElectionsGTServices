@@ -9,7 +9,7 @@ CREATE SCHEMA IF NOT EXISTS voting;
 -- EleccionProgramada la crea; EleccionAbierta y EleccionCerrada cambian su estado.
 -- Votar la bloquea con FOR SHARE y el cierre con FOR UPDATE: el escrutinio espera a los votos en curso.
 CREATE TABLE voting.election_ref (
-    election_id  BIGINT       PRIMARY KEY,                    -- id de PollingService
+    election_id  BIGINT       PRIMARY KEY,                    -- id de AdminElectoralService
     code         VARCHAR(30)  NOT NULL,
     name         VARCHAR(150) NOT NULL,
     status       VARCHAR(12)  NOT NULL DEFAULT 'PROGRAMADA',
@@ -35,14 +35,14 @@ CREATE TABLE voting.municipality_ref (
 
 -- Papeleta congelada: candidaturas aprobadas al programar la elección (EleccionProgramada).
 CREATE TABLE voting.candidacy_ref (
-    candidacy_id      BIGINT       PRIMARY KEY,               -- id de PollingService
+    candidacy_id      BIGINT       PRIMARY KEY,               -- id de AdminElectoralService
     election_id       BIGINT       NOT NULL REFERENCES voting.election_ref (election_id),
     position          VARCHAR(12)  NOT NULL,
     municipality_code CHAR(4),                                -- solo ALCALDIA
     candidate_name    VARCHAR(200) NOT NULL,
     party_name        VARCHAR(100) NOT NULL,
     party_acronym     VARCHAR(10)  NOT NULL,
-    photo_file_id     BIGINT       NOT NULL,                  -- archivo en PollingService
+    photo_file_id     BIGINT       NOT NULL,                  -- archivo en AdminElectoralService
     CONSTRAINT ck_candidacy_ref_position CHECK (position IN ('PRESIDENCIA', 'ALCALDIA')),
     CONSTRAINT ck_candidacy_ref_municipality CHECK (
         (position = 'ALCALDIA' AND municipality_code IS NOT NULL AND municipality_code ~ '^[0-9]{4}$')
@@ -69,7 +69,7 @@ CREATE TABLE voting.participation (
     id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     election_id BIGINT      NOT NULL,
     citizen_cui CHAR(13)    NOT NULL,
-    table_id    BIGINT      NOT NULL,                        -- PollingService (sin FK)
+    table_id    BIGINT      NOT NULL,                        -- AdminElectoralService (sin FK)
     voted_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_participation UNIQUE (election_id, citizen_cui),   -- una sola participación por ciudadano y elección
     CONSTRAINT ck_participation_cui CHECK (citizen_cui ~ '^[0-9]{13}$')
@@ -89,7 +89,7 @@ CREATE INDEX ix_ballot_municipality ON voting.ballot (election_id, municipality_
 CREATE TABLE voting.ballot_selection (
     ballot_id    UUID        NOT NULL REFERENCES voting.ballot (id),
     position     VARCHAR(12) NOT NULL,
-    candidacy_id BIGINT,                                    -- PollingService (sin FK); NULL = voto en blanco
+    candidacy_id BIGINT,                                    -- AdminElectoralService (sin FK); NULL = voto en blanco
     is_blank     BOOLEAN     NOT NULL,
     PRIMARY KEY (ballot_id, position),                      -- exactamente una opción por cargo
     CONSTRAINT ck_ballot_selection_position CHECK (position IN ('PRESIDENCIA', 'ALCALDIA')),
