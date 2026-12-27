@@ -1,0 +1,37 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Consultas públicas, sin token.
+
+### 1. Departamentos: 200
+GET {{baseUrl}}/api/departamentos
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 2. Municipios de un departamento: 200
+GET {{baseUrl}}/api/departamentos/09/municipios
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 3. Código mal formado: 400
+GET {{baseUrl}}/api/departamentos/9/municipios
+
+> {%
+    client.test("Responde 400", () =>
+        client.assert(response.status === 400, "Respondió " + response.status));
+    client.test("Código codigo-territorial-invalido", () =>
+        client.assert(response.body.codigo === "codigo-territorial-invalido", "Otro código de error"));
+%}
+
+### 4. Departamento inexistente: 404
+GET {{baseUrl}}/api/departamentos/99/municipios
+
+> {%
+    client.test("Responde 404", () =>
+        client.assert(response.status === 404, "Respondió " + response.status));
+    client.test("Código departamento-no-encontrado", () =>
+        client.assert(response.body.codigo === "departamento-no-encontrado", "Otro código de error"));
+%}

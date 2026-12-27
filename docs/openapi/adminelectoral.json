@@ -1,0 +1,3288 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ElectionsGT: Administración electoral",
+    "description": "Las rutas /internal/** solo aceptan credenciales de servicio.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8083",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/internal/reservas/{sagaId}": {
+      "put": {
+        "tags": [
+          "Reservas (interno)"
+        ],
+        "summary": "Reserva un lugar en una mesa del municipio",
+        "operationId": "reservar",
+        "parameters": [
+          {
+            "name": "sagaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservarLugarRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservarLugarResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Reservas (interno)"
+        ],
+        "summary": "Libera el lugar; responde igual aunque se repita",
+        "operationId": "liberar",
+        "parameters": [
+          {
+            "name": "sagaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/partidos/{id}": {
+      "get": {
+        "tags": [
+          "Partidos"
+        ],
+        "summary": "Consulta un partido y su historial",
+        "operationId": "consultar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarPartidoResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Partidos"
+        ],
+        "summary": "Corrige y reenvía un partido observado",
+        "operationId": "corregir",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CorregirPartidoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorregirPartidoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}": {
+      "get": {
+        "tags": [
+          "Elecciones"
+        ],
+        "summary": "Consulta una elección y su calendario",
+        "operationId": "consultar_1",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarEleccionResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      },
+      "put": {
+        "tags": [
+          "Elecciones"
+        ],
+        "summary": "Modifica el nombre y el calendario en CONFIGURACION",
+        "operationId": "modificar",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificarEleccionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModificarEleccionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/centros/{centro}": {
+      "put": {
+        "tags": [
+          "Centros de votación"
+        ],
+        "summary": "Modifica un centro en CONFIGURACION",
+        "operationId": "modificar_1",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "centro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificarCentroRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModificarCentroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Centros de votación"
+        ],
+        "summary": "Elimina un centro y sus mesas en CONFIGURACION",
+        "operationId": "eliminar",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "centro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/centros/{centro}/mesas/{mesa}": {
+      "put": {
+        "tags": [
+          "Mesas"
+        ],
+        "summary": "Modifica la capacidad de una mesa en CONFIGURACION",
+        "operationId": "modificar_2",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "centro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mesa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificarMesaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModificarMesaResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mesas"
+        ],
+        "summary": "Elimina una mesa en CONFIGURACION",
+        "operationId": "eliminar_1",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "centro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mesa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/clock": {
+      "get": {
+        "tags": [
+          "Reloj de pruebas"
+        ],
+        "summary": "Consulta la hora de la aplicación y la hora real",
+        "operationId": "consultar_2",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Reloj de pruebas"
+        ],
+        "summary": "Simula una fecha y hora de Guatemala",
+        "operationId": "simular",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetClockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/candidaturas/{id}": {
+      "get": {
+        "tags": [
+          "Candidaturas"
+        ],
+        "summary": "Consulta una candidatura y su historial",
+        "operationId": "consultar_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarCandidaturaResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Candidaturas"
+        ],
+        "summary": "Corrige y reenvía una candidatura observada",
+        "operationId": "corregir_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CorregirCandidaturaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorregirCandidaturaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/partidos/{id}/revisiones": {
+      "post": {
+        "tags": [
+          "Partidos"
+        ],
+        "summary": "Aprueba, observa o rechaza un partido pendiente",
+        "operationId": "revisar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisarPartidoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisarPartidoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones": {
+      "get": {
+        "tags": [
+          "Elecciones"
+        ],
+        "summary": "Lista las elecciones, de la más reciente a la más antigua",
+        "operationId": "listar",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaListarEleccionesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "tags": [
+          "Elecciones"
+        ],
+        "summary": "Crea una elección en CONFIGURACION",
+        "operationId": "crear",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearEleccionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrearEleccionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/transiciones": {
+      "post": {
+        "tags": [
+          "Elecciones"
+        ],
+        "summary": "Pasa la elección a PROGRAMADA, ABIERTA o CERRADA",
+        "operationId": "cambiar",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarEstadoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CambiarEstadoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/partidos": {
+      "get": {
+        "tags": [
+          "Partidos"
+        ],
+        "summary": "Lista los partidos aprobados",
+        "operationId": "listar_1",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaListarPartidosAprobadosResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "tags": [
+          "Partidos"
+        ],
+        "summary": "Inscribe un partido; quien lo inscribe es su representante",
+        "operationId": "inscribir",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/InscribirPartidoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InscribirPartidoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/centros": {
+      "get": {
+        "tags": [
+          "Centros de votación"
+        ],
+        "summary": "Lista los centros con su capacidad y ocupación",
+        "operationId": "listar_2",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaListarCentrosResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Centros de votación"
+        ],
+        "summary": "Crea un centro en CONFIGURACION",
+        "operationId": "crear_1",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearCentroRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrearCentroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/centros/{centro}/mesas": {
+      "get": {
+        "tags": [
+          "Mesas"
+        ],
+        "summary": "Lista las mesas de un centro con sus lugares disponibles",
+        "operationId": "listar_3",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "centro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaListarMesasResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mesas"
+        ],
+        "summary": "Crea una mesa en CONFIGURACION",
+        "operationId": "crear_2",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "centro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearMesaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrearMesaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/candidaturas": {
+      "get": {
+        "tags": [
+          "Candidaturas"
+        ],
+        "summary": "Lista las candidaturas aprobadas",
+        "operationId": "listar_4",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cargo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "PRESIDENCIA|ALCALDIA"
+            }
+          },
+          {
+            "name": "municipio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "[0-9]{4}"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaListarCandidaturasAprobadasResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "tags": [
+          "Candidaturas"
+        ],
+        "summary": "Inscribe una candidatura del partido que representa",
+        "operationId": "inscribir_1",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/InscribirCandidaturaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InscribirCandidaturaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clock/reset": {
+      "post": {
+        "tags": [
+          "Reloj de pruebas"
+        ],
+        "summary": "Vuelve a la hora real",
+        "operationId": "restablecer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/candidaturas/{id}/revisiones": {
+      "post": {
+        "tags": [
+          "Candidaturas"
+        ],
+        "summary": "Aprueba, observa o rechaza una candidatura pendiente",
+        "operationId": "revisar_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisarCandidaturaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisarCandidaturaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/solicitudes/partidos": {
+      "get": {
+        "tags": [
+          "Partidos"
+        ],
+        "summary": "Lista partidos en cualquier estado; un ciudadano recibe los suyos",
+        "operationId": "listar_5",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "PENDIENTE|OBSERVADO|RECHAZADO|APROBADO"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaListarSolicitudesPartidoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/solicitudes/candidaturas": {
+      "get": {
+        "tags": [
+          "Candidaturas"
+        ],
+        "summary": "Lista candidaturas en cualquier estado; un ciudadano recibe las suyas",
+        "operationId": "listar_6",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "PENDIENTE|OBSERVADO|RECHAZADO|APROBADO"
+            }
+          },
+          {
+            "name": "cargo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "PRESIDENCIA|ALCALDIA"
+            }
+          },
+          {
+            "name": "municipio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "[0-9]{4}"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaListarSolicitudesCandidaturaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/partidos/{id}/logotipo": {
+      "get": {
+        "tags": [
+          "Partidos"
+        ],
+        "summary": "Descarga el logotipo, aunque el partido no esté aprobado",
+        "operationId": "descargar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/partidos/{id}/documento": {
+      "get": {
+        "tags": [
+          "Partidos"
+        ],
+        "summary": "Descarga la documentación del partido",
+        "operationId": "descargar_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/ocupacion": {
+      "get": {
+        "tags": [
+          "Padrón"
+        ],
+        "summary": "Ocupación por departamento, municipio, centro o mesa",
+        "operationId": "consultar_4",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nivel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "DEPARTAMENTO|MUNICIPIO|CENTRO|MESA"
+            }
+          },
+          {
+            "name": "departamento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "[0-9]{2}"
+            }
+          },
+          {
+            "name": "municipio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "[0-9]{4}"
+            }
+          },
+          {
+            "name": "centro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "[A-Z0-9-]{1,30}"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaConsultarOcupacionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/departamentos": {
+      "get": {
+        "tags": [
+          "Territorios"
+        ],
+        "summary": "Lista los departamentos del catálogo de RENAP",
+        "operationId": "listar_7",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListarDepartamentosResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/departamentos/{codigo}/municipios": {
+      "get": {
+        "tags": [
+          "Territorios"
+        ],
+        "summary": "Lista los municipios de un departamento",
+        "operationId": "listar_8",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListarMunicipiosResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/candidaturas/{id}/fotografia": {
+      "get": {
+        "tags": [
+          "Candidaturas"
+        ],
+        "summary": "Descarga la fotografía, aunque la candidatura no esté aprobada",
+        "operationId": "descargar_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/candidaturas/{id}/documento": {
+      "get": {
+        "tags": [
+          "Candidaturas"
+        ],
+        "summary": "Descarga el documento legal",
+        "operationId": "descargar_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/archivos/{id}": {
+      "get": {
+        "tags": [
+          "Archivos"
+        ],
+        "summary": "Descarga una imagen pública",
+        "operationId": "descargar_4",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ReservarLugarRequest": {
+        "type": "object",
+        "properties": {
+          "eleccionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "municipio": {
+            "type": "string",
+            "pattern": "[0-9]{4}"
+          }
+        },
+        "required": [
+          "eleccionId",
+          "municipio"
+        ]
+      },
+      "ReservarLugarResponse": {
+        "type": "object",
+        "properties": {
+          "mesaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mesa": {
+            "type": "string"
+          },
+          "centro": {
+            "type": "string"
+          },
+          "nombreCentro": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "reservadaEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CorregirPartidoRequest": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "siglas": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 0
+          },
+          "telefono": {
+            "type": "string",
+            "pattern": "[0-9]{8}"
+          },
+          "logotipo": {
+            "type": "string",
+            "format": "binary"
+          },
+          "documentacion": {
+            "type": "string",
+            "format": "binary"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "nombre",
+          "siglas",
+          "telefono",
+          "version"
+        ]
+      },
+      "CorregirPartidoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "siglas": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "representante": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "logotipo": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      },
+      "Historial": {
+        "type": "object",
+        "properties": {
+          "anterior": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "nuevo": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "usuarioId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Calendario": {
+        "type": "object",
+        "properties": {
+          "limitePartidos": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limiteCandidaturas": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limiteEmpadronamiento": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "inicioJornada": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cierreJornada": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "cierreJornada",
+          "inicioJornada",
+          "limiteCandidaturas",
+          "limiteEmpadronamiento",
+          "limitePartidos"
+        ]
+      },
+      "ModificarEleccionRequest": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "calendario": {
+            "$ref": "#/components/schemas/Calendario"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "calendario",
+          "nombre",
+          "version"
+        ]
+      },
+      "ModificarEleccionResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "CONFIGURACION",
+              "PROGRAMADA",
+              "ABIERTA",
+              "CERRADA",
+              "PUBLICADA"
+            ]
+          },
+          "calendario": {
+            "$ref": "#/components/schemas/Calendario"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ModificarCentroRequest": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "direccion": {
+            "type": "string",
+            "maxLength": 250,
+            "minLength": 0
+          },
+          "departamento": {
+            "type": "string",
+            "pattern": "[0-9]{2}"
+          },
+          "municipio": {
+            "type": "string",
+            "pattern": "[0-9]{4}"
+          }
+        },
+        "required": [
+          "departamento",
+          "direccion",
+          "municipio",
+          "nombre"
+        ]
+      },
+      "ModificarCentroResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "departamento": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "mesas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ocupados": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ModificarMesaRequest": {
+        "type": "object",
+        "properties": {
+          "capacidad": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "capacidad"
+        ]
+      },
+      "ModificarMesaResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ocupados": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "disponibles": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SetClockRequest": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "dateTime"
+        ]
+      },
+      "ClockStatusResponse": {
+        "type": "object",
+        "properties": {
+          "applicationTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "realTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "offsetSeconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "simulated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CorregirCandidaturaRequest": {
+        "type": "object",
+        "properties": {
+          "cui": {
+            "type": "string",
+            "pattern": "[0-9]{13}"
+          },
+          "cargo": {
+            "type": "string",
+            "pattern": "PRESIDENCIA|ALCALDIA"
+          },
+          "municipio": {
+            "type": "string",
+            "pattern": "([0-9]{4})?"
+          },
+          "fotografia": {
+            "type": "string",
+            "format": "binary"
+          },
+          "documento": {
+            "type": "string",
+            "format": "binary"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "cargo",
+          "cui",
+          "version"
+        ]
+      },
+      "CorregirCandidaturaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "partido": {
+            "$ref": "#/components/schemas/Postulante"
+          },
+          "cui": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "cargo": {
+            "type": "string",
+            "enum": [
+              "PRESIDENCIA",
+              "ALCALDIA"
+            ]
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "fotografia": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      },
+      "Postulante": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "siglas": {
+            "type": "string"
+          }
+        }
+      },
+      "RevisarPartidoRequest": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "estado",
+          "version"
+        ]
+      },
+      "RevisarPartidoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "siglas": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "representante": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "logotipo": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      },
+      "CrearEleccionRequest": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "pattern": "[A-Z0-9-]{1,30}"
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "calendario": {
+            "$ref": "#/components/schemas/Calendario"
+          }
+        },
+        "required": [
+          "calendario",
+          "codigo",
+          "nombre"
+        ]
+      },
+      "CrearEleccionResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "CONFIGURACION",
+              "PROGRAMADA",
+              "ABIERTA",
+              "CERRADA",
+              "PUBLICADA"
+            ]
+          },
+          "calendario": {
+            "$ref": "#/components/schemas/Calendario"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CambiarEstadoRequest": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "CONFIGURACION",
+              "PROGRAMADA",
+              "ABIERTA",
+              "CERRADA",
+              "PUBLICADA"
+            ]
+          }
+        },
+        "required": [
+          "estado"
+        ]
+      },
+      "CambiarEstadoResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "CONFIGURACION",
+              "PROGRAMADA",
+              "ABIERTA",
+              "CERRADA",
+              "PUBLICADA"
+            ]
+          },
+          "calendario": {
+            "$ref": "#/components/schemas/Calendario"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "InscribirPartidoRequest": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "siglas": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 0
+          },
+          "telefono": {
+            "type": "string",
+            "pattern": "[0-9]{8}"
+          },
+          "logotipo": {
+            "type": "string",
+            "format": "binary"
+          },
+          "documentacion": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "documentacion",
+          "logotipo",
+          "nombre",
+          "siglas",
+          "telefono"
+        ]
+      },
+      "InscribirPartidoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "siglas": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "representante": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "logotipo": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      },
+      "CrearCentroRequest": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "pattern": "[A-Z0-9-]{1,30}"
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "direccion": {
+            "type": "string",
+            "maxLength": 250,
+            "minLength": 0
+          },
+          "departamento": {
+            "type": "string",
+            "pattern": "[0-9]{2}"
+          },
+          "municipio": {
+            "type": "string",
+            "pattern": "[0-9]{4}"
+          }
+        },
+        "required": [
+          "codigo",
+          "departamento",
+          "direccion",
+          "municipio",
+          "nombre"
+        ]
+      },
+      "CrearCentroResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "departamento": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "mesas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ocupados": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CrearMesaRequest": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "pattern": "[A-Z0-9-]{1,30}"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "capacidad",
+          "codigo"
+        ]
+      },
+      "CrearMesaResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ocupados": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "disponibles": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "InscribirCandidaturaRequest": {
+        "type": "object",
+        "properties": {
+          "cui": {
+            "type": "string",
+            "pattern": "[0-9]{13}"
+          },
+          "cargo": {
+            "type": "string",
+            "pattern": "PRESIDENCIA|ALCALDIA"
+          },
+          "municipio": {
+            "type": "string",
+            "pattern": "([0-9]{4})?"
+          },
+          "fotografia": {
+            "type": "string",
+            "format": "binary"
+          },
+          "documento": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "cargo",
+          "cui",
+          "documento",
+          "fotografia"
+        ]
+      },
+      "InscribirCandidaturaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "partido": {
+            "$ref": "#/components/schemas/Postulante"
+          },
+          "cui": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "cargo": {
+            "type": "string",
+            "enum": [
+              "PRESIDENCIA",
+              "ALCALDIA"
+            ]
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "fotografia": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      },
+      "RevisarCandidaturaRequest": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "estado",
+          "version"
+        ]
+      },
+      "RevisarCandidaturaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "partido": {
+            "$ref": "#/components/schemas/Postulante"
+          },
+          "cui": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "cargo": {
+            "type": "string",
+            "enum": [
+              "PRESIDENCIA",
+              "ALCALDIA"
+            ]
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "fotografia": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      },
+      "ListarSolicitudesPartidoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "siglas": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "representante": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "logotipo": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      },
+      "PaginaListarSolicitudesPartidoResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListarSolicitudesPartidoResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ListarSolicitudesCandidaturaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "partido": {
+            "$ref": "#/components/schemas/Postulante"
+          },
+          "cui": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "cargo": {
+            "type": "string",
+            "enum": [
+              "PRESIDENCIA",
+              "ALCALDIA"
+            ]
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "fotografia": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      },
+      "PaginaListarSolicitudesCandidaturaResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListarSolicitudesCandidaturaResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ConsultarPartidoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "siglas": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "representante": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "logotipo": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      },
+      "ListarEleccionesResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "CONFIGURACION",
+              "PROGRAMADA",
+              "ABIERTA",
+              "CERRADA",
+              "PUBLICADA"
+            ]
+          },
+          "calendario": {
+            "$ref": "#/components/schemas/Calendario"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PaginaListarEleccionesResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListarEleccionesResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ConsultarEleccionResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "CONFIGURACION",
+              "PROGRAMADA",
+              "ABIERTA",
+              "CERRADA",
+              "PUBLICADA"
+            ]
+          },
+          "calendario": {
+            "$ref": "#/components/schemas/Calendario"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ListarPartidosAprobadosResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "siglas": {
+            "type": "string"
+          },
+          "logotipo": {
+            "type": "string"
+          }
+        }
+      },
+      "PaginaListarPartidosAprobadosResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListarPartidosAprobadosResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ConsultarOcupacionResponse": {
+        "type": "object",
+        "properties": {
+          "departamento": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "centro": {
+            "type": "string"
+          },
+          "nombreCentro": {
+            "type": "string"
+          },
+          "mesa": {
+            "type": "string"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ocupados": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "disponibles": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PaginaConsultarOcupacionResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsultarOcupacionResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ListarCentrosResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "departamento": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "mesas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ocupados": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PaginaListarCentrosResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListarCentrosResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ListarMesasResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "capacidad": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ocupados": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "disponibles": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PaginaListarMesasResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListarMesasResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ListarCandidaturasAprobadasResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "cargo": {
+            "type": "string",
+            "enum": [
+              "PRESIDENCIA",
+              "ALCALDIA"
+            ]
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "partido": {
+            "$ref": "#/components/schemas/Postulante"
+          },
+          "fotografia": {
+            "type": "string"
+          }
+        }
+      },
+      "PaginaListarCandidaturasAprobadasResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListarCandidaturasAprobadasResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ListarDepartamentosResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          }
+        }
+      },
+      "ListarMunicipiosResponse": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "codigoDepartamento": {
+            "type": "string"
+          }
+        }
+      },
+      "ConsultarCandidaturaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eleccion": {
+            "type": "string"
+          },
+          "partido": {
+            "$ref": "#/components/schemas/Postulante"
+          },
+          "cui": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "cargo": {
+            "type": "string",
+            "enum": [
+              "PRESIDENCIA",
+              "ALCALDIA"
+            ]
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "OBSERVADO",
+              "RECHAZADO",
+              "APROBADO"
+            ]
+          },
+          "fotografia": {
+            "type": "string"
+          },
+          "documento": {
+            "type": "string"
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historial"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

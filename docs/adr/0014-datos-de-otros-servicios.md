@@ -2,8 +2,8 @@
 
 ## Estado
 
-Aceptado el 27 de diciembre de 2026. Pendiente de implementar.
-Falta decidir el origen de los nombres de municipios y departamentos (ver Pendiente).
+Aceptado el 27 de diciembre de 2026.
+Implementado en `AdminElectoralService`, que publica los datos. Faltan las copias de los consumidores.
 
 ## Contexto
 
@@ -46,8 +46,9 @@ la papeleta en votación, y de la elección en empadronamiento.
 
 La papeleta no cambia después de programar la elección, así que su copia no pierde vigencia.
 
-## Pendiente
+## Nombres de departamentos y municipios
 
-`VotingService` necesita los nombres de departamentos y municipios para el PDF, que en el Proyecto 1 venían de
-RENAP. Recomendación: guardarlos al crear el centro, cuando ya se consulta el catálogo, e incluirlos en
-`EleccionProgramada`. Así, programar la elección no llama a RENAP y votación no necesita otra integración.
+`VotingService` los necesita para el PDF, y en el Proyecto 1 venían de RENAP. `AdminElectoralService` los guarda
+al crear o modificar el centro, cuando ya consulta el catálogo, y los incluye en `EleccionProgramada`. Así,
+programar la elección no llama a RENAP y votación no necesita otra integración. Si RENAP cambia un nombre
+después, se conserva el que tenía al configurar el centro.

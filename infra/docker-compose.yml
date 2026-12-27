@@ -159,6 +159,8 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       MINIO_BUCKET: ${MINIO_BUCKET:-elections-gt}
+      # Solo para pruebas y la calificación: permite simular la fecha en /api/clock
+      RELOJ_CONFIGURABLE: ${RELOJ_CONFIGURABLE:-false}
     ports:
       - "8083:8083"
     depends_on:

@@ -3,7 +3,7 @@
 ## Estado
 
 Aceptado el 27 de diciembre de 2026: la sección 4 del enunciado fija el flujo por eventos. Modifica el ADR 0008.
-Pendiente de implementar.
+Implementado en `AdminElectoralService`: el cierre y el paso a `PUBLICADA`. Falta el escrutinio en `VotingService`.
 
 ## Contexto
 

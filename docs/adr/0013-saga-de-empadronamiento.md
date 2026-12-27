@@ -3,7 +3,8 @@
 ## Estado
 
 Aceptado el 27 de diciembre de 2026. Reemplaza la transacción única del ADR 0006; el criterio para elegir
-la mesa no cambia. Pendiente de implementar.
+la mesa no cambia.
+Implementado: reservar y liberar en `AdminElectoralService`. Falta la SAGA en `PadronService`.
 
 La respuesta síncrona al cliente está **propuesta** y falta confirmarla.
 
@@ -50,8 +51,8 @@ INICIADA ──> COMPLETADA
   monolito guarda el id como `LIBERADA` y rechaza la reserva tardía.
 - **Recuperación:** un proceso programado retoma las SAGA `INICIADA` o `COMPENSANDO` que quedaron
   interrumpidas. La compensación se reintenta hasta confirmarse.
-- **Capacidad:** la sentencia condicional sobre `occupied` y la restricción de la base impiden excederla. Un
-  lugar reservado cuenta como ocupado.
+- **Capacidad:** la fila de la mesa se bloquea antes de aplicar la regla del dominio, y la restricción de la
+  base impide excederla. Un lugar reservado cuenta como ocupado.
 - **Respuesta (propuesta):** síncrona, con un tiempo máximo configurable. Conserva el contrato del Proyecto 1.
   Si se agota el tiempo responde 504 y el ciudadano puede consultar el resultado. La alternativa es
   `202 Accepted`, que evita la espera pero obliga al cliente a preguntar por el estado.

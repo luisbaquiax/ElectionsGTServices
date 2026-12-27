@@ -1,0 +1,183 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ElectionsGT: Usuarios",
+    "description": "Inicie sesión en POST /api/auth/login y use el token con el botón Authorize.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8082",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/auth/registro": {
+      "post": {
+        "tags": [
+          "Acceso"
+        ],
+        "summary": "Registra la cuenta de un ciudadano habilitado en RENAP",
+        "operationId": "registrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarCiudadanoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrarCiudadanoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Acceso"
+        ],
+        "summary": "Inicia sesión y devuelve un token Bearer",
+        "operationId": "autenticar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutenticarUsuarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutenticarUsuarioResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RegistrarCiudadanoRequest": {
+        "type": "object",
+        "properties": {
+          "cui": {
+            "type": "string",
+            "example": "2456789010901",
+            "pattern": "\\d{13}"
+          },
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "example": "ciudadano@example.com",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "contrasena": {
+            "type": "string",
+            "description": "De 8 caracteres a 72 bytes.",
+            "example": "clave-de-prueba",
+            "maxLength": 72,
+            "minLength": 8
+          }
+        },
+        "required": [
+          "contrasena",
+          "correo",
+          "cui"
+        ]
+      },
+      "RegistrarCiudadanoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string"
+          },
+          "correo": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AutenticarUsuarioRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "CUI del ciudadano o usuario del personal electoral.",
+            "minLength": 1
+          },
+          "contrasena": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "contrasena",
+          "username"
+        ]
+      },
+      "AutenticarUsuarioResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "expiraEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rol": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
