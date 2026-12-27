@@ -3,7 +3,8 @@
 ## Estado
 
 Aceptado el 27 de diciembre de 2026: la sección 4 del enunciado fija el flujo por eventos. Modifica el ADR 0008.
-Implementado en `AdminElectoralService`: el cierre y el paso a `PUBLICADA`. Falta el escrutinio en `VotingService`.
+Implementado y probado en `AdminElectoralService` (el cierre y el paso a `PUBLICADA`) y en `VotingService` (el voto, el
+escrutinio y la publicación).
 
 ## Contexto
 
@@ -54,5 +55,9 @@ Esto supone que los servicios tienen la hora sincronizada.
   disponible. Si falla, el consumidor lo reintenta y no se revierte el cierre.
 - **Estado final con demora:** los resultados pueden ser `DEFINITIVO` unos instantes antes de que la elección
   pase a `PUBLICADA`.
+- **La copia no llega a `PUBLICADA`:** en `VotingService` la elección queda `CERRADA`; que los resultados sean
+  definitivos lo dice su publicación.
+- **Eventos en desorden:** el estado de la copia nunca retrocede. Si la apertura llega antes que la elección, falla
+  y se reintenta.
 - **Evento repetido:** no cuenta los votos dos veces, por `processed_event` y porque el escrutinio de una
   elección se guarda una sola vez.

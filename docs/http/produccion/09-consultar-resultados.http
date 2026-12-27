@@ -1,0 +1,89 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Consultas públicas, sin login: se pueden repetir.
+# Requiere resultados publicados: ejecute antes 08-ciclo-completo.http.
+
+### 1. Estado de la elección: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Está publicada", () =>
+        client.assert(response.body.estado === "PUBLICADA", "Estado " + response.body.estado));
+%}
+
+### 2. Participación nacional: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=NACIONAL
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Un ámbito nacional", () =>
+        client.assert(response.body.contenido.length === 1, "Valor inesperado"));
+%}
+
+### 3. Participación por departamento: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=DEPARTAMENTAL
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 4. Participación por municipio: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=MUNICIPAL
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 5. Resultados nacionales: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?nivel=NACIONAL
+Accept: application/json
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Son definitivos", () =>
+        client.assert(response.body.estado === "DEFINITIVO", "Valor inesperado"));
+%}
+
+### 6. Resultados por departamento: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?nivel=DEPARTAMENTAL
+Accept: application/json
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 7. Resultados de un cargo: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?cargo=PRESIDENCIA
+Accept: application/json
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 8. Nivel inválido: 400
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?nivel=MUNDIAL
+Accept: application/json
+
+> {%
+    client.test("Responde 400", () =>
+        client.assert(response.status === 400, "Respondió " + response.status));
+%}
+
+### 9. Resultados en PDF: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados
+Accept: application/pdf
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.test("Es un PDF", () =>
+        client.assert(response.contentType.mimeType === "application/pdf", "Valor inesperado"));
+%}
+
+>>! ../descargas/produccion-resultados.pdf

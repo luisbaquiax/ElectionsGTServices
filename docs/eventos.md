@@ -32,12 +32,13 @@ Todos están en la versión 1.
 | `EleccionProgramada` | `adminelectoral.eleccion.programada` | AdminElectoral | Padron, Voting |
 | `EleccionAbierta` | `adminelectoral.eleccion.abierta` | AdminElectoral | Voting |
 | `EleccionCerrada` | `adminelectoral.eleccion.cerrada` | AdminElectoral | Voting |
+| `ResultadosDefinitivosPublicados` | `voting.resultados.publicados` | Voting | AdminElectoral |
 
-`AdminElectoralService` ya consume `ResultadosDefinitivosPublicados` (`voting.resultados.publicados`) y solo usa
-`eleccionId`. `NotificationService` consume los cinco que le corresponden, por las colas
+`AdminElectoralService` consume `ResultadosDefinitivosPublicados` por `adminelectoral.voting.q` y solo usa `eleccionId`.
+`NotificationService` consume los cinco que le corresponden, por las colas
 `notifications.users.q`, `notifications.adminelectoral.q` y `notifications.padron.q`.
-`PadronService` consume `EleccionProgramada` por `padron.adminelectoral.q`. Los consumidores de Voting se agregan
-al migrar ese servicio.
+`PadronService` consume `EleccionProgramada` por `padron.adminelectoral.q`. `VotingService` consume los cuatro suyos por
+`voting.adminelectoral.q` y `voting.padron.q`.
 
 Un evento sin ninguna cola que lo reciba queda pendiente en el outbox y se reintenta, y los posteriores del
 mismo servicio esperan detrás de él.
@@ -122,7 +123,13 @@ mismo servicio esperan detrás de él.
 { "eleccionId": 1, "cerradaEn": "2027-06-28T00:00:00Z" }
 ```
 
+**ResultadosDefinitivosPublicados.** Sin votos ni totales: se consultan en `VotingService`.
+
+```json
+{ "eleccionId": 1, "publicadosEn": "2027-06-28T01:00:00Z" }
+```
+
 ## Datos personales
 
 Los avisos llevan el CUI del representante, porque `NotificationService` lo necesita para pedir su correo a
-`Users`. Ningún evento relaciona a una persona con sus votos.
+`Users`. `EmpadronamientoConfirmado` lleva el del ciudadano. Emitir un voto no publica nada, y ningún evento relaciona a una persona con sus votos.

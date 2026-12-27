@@ -1,7 +1,7 @@
 # Cliente HTTP de IntelliJ, ambiente "dev". Requiere RELOJ_CONFIGURABLE=true en infra/.env.
 # Cada servicio tiene su propio reloj: /api/clock cambia el de AdminElectoralService y
-# /api/clock/padron, el de PadronService. El de VotingService se agrega con ese servicio. Al reiniciar
-# un servicio, su reloj vuelve a la hora real.
+# /api/clock/padron y /api/clock/voting, los de PadronService y VotingService. Al reiniciar un servicio,
+# su reloj vuelve a la hora real.
 
 ### 1. Login del administrador: 200, guarda el token
 POST {{baseUrl}}/api/auth/login
@@ -47,6 +47,15 @@ Authorization: Bearer {{tokenAdmin}}
 
 ### 5. Consultar el reloj de PadronService: 200
 GET {{baseUrl}}/api/clock/padron
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 6. Consultar el reloj de VotingService: 200
+GET {{baseUrl}}/api/clock/voting
 Authorization: Bearer {{tokenAdmin}}
 
 > {%

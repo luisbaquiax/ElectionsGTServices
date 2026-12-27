@@ -1,0 +1,869 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ElectionsGT: Votación y resultados",
+    "description": "Las rutas /internal/** solo aceptan credenciales de servicio.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8085",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/clock/voting": {
+      "get": {
+        "tags": [
+          "Reloj de pruebas"
+        ],
+        "summary": "Consulta la hora de la aplicación y la hora real",
+        "operationId": "consultar",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Reloj de pruebas"
+        ],
+        "summary": "Simula una fecha y hora de Guatemala",
+        "operationId": "simular",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetClockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/votos": {
+      "post": {
+        "tags": [
+          "Votación"
+        ],
+        "summary": "Emite la papeleta del ciudadano autenticado, una sola vez",
+        "operationId": "votar",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmitirVotoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmitirVotoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/resultados/publicaciones": {
+      "post": {
+        "tags": [
+          "Resultados"
+        ],
+        "summary": "Publica los resultados preliminares y después los definitivos",
+        "operationId": "publicar",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicarResultadosRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicarResultadosResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clock/voting/reset": {
+      "post": {
+        "tags": [
+          "Reloj de pruebas"
+        ],
+        "summary": "Vuelve a la hora real",
+        "operationId": "restablecer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/resultados": {
+      "get": {
+        "tags": [
+          "Resultados"
+        ],
+        "summary": "Resultados publicados en JSON, o en PDF si son definitivos",
+        "operationId": "consultar_1",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cargo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "PRESIDENCIA|ALCALDIA"
+            }
+          },
+          {
+            "name": "nivel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "NACIONAL|DEPARTAMENTAL|MUNICIPAL"
+            }
+          },
+          {
+            "name": "departamento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "[0-9]{2}"
+            }
+          },
+          {
+            "name": "municipio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "[0-9]{4}"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarResultadosResponse"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/resultados/verificacion": {
+      "get": {
+        "tags": [
+          "Resultados"
+        ],
+        "summary": "Compara los votos contados con las papeletas aceptadas",
+        "operationId": "verificar",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificarResultadosResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/participacion": {
+      "get": {
+        "tags": [
+          "Votación"
+        ],
+        "summary": "Participación y abstención por ámbito, desde la apertura",
+        "operationId": "consultar_2",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nivel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "NACIONAL|DEPARTAMENTAL|MUNICIPAL"
+            }
+          },
+          {
+            "name": "departamento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "[0-9]{2}"
+            }
+          },
+          {
+            "name": "municipio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "[0-9]{4}"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100000,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaConsultarParticipacionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elecciones/{codigo}/papeleta": {
+      "get": {
+        "tags": [
+          "Votación"
+        ],
+        "summary": "Consulta las opciones del ciudadano autenticado",
+        "operationId": "consultar_3",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarPapeletaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SetClockRequest": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "dateTime"
+        ]
+      },
+      "ClockStatusResponse": {
+        "type": "object",
+        "properties": {
+          "applicationTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "realTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "offsetSeconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "simulated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmitirVotoRequest": {
+        "type": "object",
+        "properties": {
+          "selecciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeleccionRequest"
+            }
+          }
+        }
+      },
+      "SeleccionRequest": {
+        "type": "object",
+        "properties": {
+          "cargo": {
+            "type": "string",
+            "enum": [
+              "PRESIDENCIA",
+              "ALCALDIA"
+            ]
+          },
+          "candidaturaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "votoEnBlanco": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmitirVotoResponse": {
+        "type": "object",
+        "properties": {
+          "eleccion": {
+            "type": "string"
+          },
+          "aceptadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublicarResultadosRequest": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "pattern": "PRELIMINAR|DEFINITIVO"
+          }
+        },
+        "required": [
+          "estado"
+        ]
+      },
+      "PublicarResultadosResponse": {
+        "type": "object",
+        "properties": {
+          "eleccion": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "SIN_PUBLICAR",
+              "PRELIMINAR",
+              "DEFINITIVO"
+            ]
+          },
+          "publicadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AmbitoResponse": {
+        "type": "object",
+        "properties": {
+          "cargo": {
+            "type": "string",
+            "enum": [
+              "PRESIDENCIA",
+              "ALCALDIA"
+            ]
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "NACIONAL",
+              "DEPARTAMENTAL",
+              "MUNICIPAL"
+            ]
+          },
+          "departamento": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "papeletas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "candidaturas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidaturaResponse"
+            }
+          },
+          "votosEnBlanco": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "porcentajeEnBlanco": {
+            "type": "number"
+          }
+        }
+      },
+      "CandidaturaResponse": {
+        "type": "object",
+        "properties": {
+          "candidaturaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "partido": {
+            "type": "string"
+          },
+          "siglas": {
+            "type": "string"
+          },
+          "votos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "porcentaje": {
+            "type": "number"
+          }
+        }
+      },
+      "ConsultarResultadosResponse": {
+        "type": "object",
+        "properties": {
+          "eleccion": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "SIN_PUBLICAR",
+              "PRELIMINAR",
+              "DEFINITIVO"
+            ]
+          },
+          "preliminaresEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "definitivosEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ambitos": {
+            "$ref": "#/components/schemas/PaginaAmbitoResponse"
+          }
+        }
+      },
+      "PaginaAmbitoResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AmbitoResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PaginaTotalResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TotalResponse": {
+        "type": "object",
+        "properties": {
+          "cargo": {
+            "type": "string",
+            "enum": [
+              "PRESIDENCIA",
+              "ALCALDIA"
+            ]
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "NACIONAL",
+              "DEPARTAMENTAL",
+              "MUNICIPAL"
+            ]
+          },
+          "departamento": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "papeletas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "votos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "coincide": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VerificarResultadosResponse": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "SIN_PUBLICAR",
+              "PRELIMINAR",
+              "DEFINITIVO"
+            ]
+          },
+          "participaciones": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "papeletas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "coincide": {
+            "type": "boolean"
+          },
+          "ambitos": {
+            "$ref": "#/components/schemas/PaginaTotalResponse"
+          }
+        }
+      },
+      "ConsultarParticipacionResponse": {
+        "type": "object",
+        "properties": {
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "NACIONAL",
+              "DEPARTAMENTAL",
+              "MUNICIPAL"
+            ]
+          },
+          "departamento": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "empadronados": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "papeletas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "porcentajeParticipacion": {
+            "type": "number"
+          },
+          "abstencion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "porcentajeAbstencion": {
+            "type": "number"
+          }
+        }
+      },
+      "PaginaConsultarParticipacionResponse": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsultarParticipacionResponse"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ConsultarPapeletaResponse": {
+        "type": "object",
+        "properties": {
+          "eleccion": {
+            "type": "string"
+          },
+          "municipio": {
+            "type": "string"
+          },
+          "yaVoto": {
+            "type": "boolean"
+          },
+          "presidencia": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          },
+          "alcaldia": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          }
+        }
+      },
+      "Opcion": {
+        "type": "object",
+        "properties": {
+          "candidaturaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "partido": {
+            "type": "string"
+          },
+          "siglas": {
+            "type": "string"
+          },
+          "fotografiaId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

@@ -224,6 +224,8 @@ services:
     environment:
       <<: *service-environment
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_voting
+      # Solo para pruebas y la calificación: permite simular la fecha en /api/clock/voting
+      RELOJ_CONFIGURABLE: ${RELOJ_CONFIGURABLE:-false}
     ports:
       - "8085:8085"
     depends_on:
