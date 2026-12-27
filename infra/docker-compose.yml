@@ -1,4 +1,4 @@
-# Infraestructura local: PostgreSQL, RabbitMQ, MinIO, Eureka, microservicios y Gateway
+# Infraestructura local: PostgreSQL, RabbitMQ, MinIO, Mailpit, Eureka, microservicios y Gateway
 #
 # Uso:
 #   cp .env.example .env              # y ajusta los secretos
@@ -8,6 +8,7 @@
 #   Gateway   http://localhost:8080/users-service/actuator/health
 #   Eureka    http://localhost:8081
 #   RabbitMQ  http://localhost:15672
+#   Correos   http://localhost:8025
 #
 # Reiniciar desde cero (borra TODOS los datos y vuelve a ejecutar init-db/):
 #   docker compose down -v
@@ -120,6 +121,15 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # Servidor SMTP que recibe los correos y los muestra en http://localhost:8025. No salen a Internet y se
+  # pierden al recrear el contenedor. Con otro MAIL_HOST en .env se usa un proveedor real.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: electionsgt-mailpit
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
 
   eureka-service:
     build: ../EurekaService
@@ -245,7 +255,7 @@ services:
     environment:
       <<: [*service-environment, *resilience-environment]
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_notifications
-      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
       MAIL_PORT: ${MAIL_PORT:-1025}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}

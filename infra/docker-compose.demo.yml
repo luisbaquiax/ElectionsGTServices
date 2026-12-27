@@ -55,6 +55,7 @@ services:
   notification-service:
     environment:
       <<: *demo-environment
+      # Siempre Mailpit, aunque .env use otro servidor: los ciudadanos ficticios usan @example.com
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
       MAIL_USERNAME: ""
@@ -62,14 +63,6 @@ services:
       MAIL_SMTP_AUTH: "false"
       MAIL_SMTP_STARTTLS: "false"
       MAIL_REMITENTE: elecciones@example.com
-
-  # Recibe los correos: los ciudadanos ficticios usan direcciones @example.com
-  mailpit:
-    image: axllent/mailpit:v1.35.1
-    container_name: electionsgt-mailpit
-    restart: unless-stopped
-    ports:
-      - "${MAILPIT_PORT:-8025}:8025"
 
   # Crea el bucket privado y sube los archivos que referencian los datos de demostración
   minio-init:
