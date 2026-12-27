@@ -1,0 +1,52 @@
+package com.luisbaquiax.gateway;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest(properties = {
+        "eureka.client.enabled=false",
+        "app.seguridad.jwt.secreto=secreto-solo-para-pruebas-de-32-bytes"
+})
+@AutoConfigureMockMvc
+class GatewayApplicationTests {
+
+    @Autowired
+    private MockMvc mvc;
+
+    @Test
+    void elEstadoEsPublico() throws Exception {
+        mvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void sinTokenResponde401ConProblemDetails() throws Exception {
+        mvc.perform(get("/api/notificaciones"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.codigo").value("no-autenticado"));
+    }
+
+    @Test
+    void conUnTokenInvalidoResponde401() throws Exception {
+        mvc.perform(get("/api/notificaciones").header("Authorization", "Bearer no.es.valido"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void sinInstanciasDelServicioResponde503ConProblemDetails() throws Exception {
+        mvc.perform(get("/api/elecciones"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.codigo").value("servicio-no-disponible"));
+    }
+}

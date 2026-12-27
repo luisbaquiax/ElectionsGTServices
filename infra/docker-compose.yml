@@ -1,0 +1,253 @@
+# Infraestructura local: PostgreSQL, RabbitMQ, MinIO, Eureka, microservicios y Gateway
+#
+# Uso:
+#   cp .env.example .env              # y ajusta los secretos
+#   docker compose up -d --build
+#   docker compose ps                 # todos deben aparecer como "healthy"
+#
+#   Gateway   http://localhost:8080/users-service/actuator/health
+#   Eureka    http://localhost:8081
+#   RabbitMQ  http://localhost:15672
+#
+# Reiniciar desde cero (borra TODOS los datos y vuelve a ejecutar init-db/):
+#   docker compose down -v
+
+name: electionsgt
+
+# Lo común a los microservicios de negocio
+x-service-environment: &service-environment
+  EUREKA_URL: http://eureka-service:8081/eureka/
+  SVC_DB_PASSWORD: ${SVC_DB_PASSWORD:?define SVC_DB_PASSWORD en .env}
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: 5672
+  RABBITMQ_USER: ${RABBITMQ_USER:?define RABBITMQ_USER en .env}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?define RABBITMQ_PASSWORD en .env}
+  JWT_SECRET: ${JWT_SECRET:?define JWT_SECRET en .env}
+  SWAGGER_HABILITADO: ${SWAGGER_HABILITADO:-false}
+
+x-renap-environment: &renap-environment
+  RENAP_URL: ${RENAP_URL:-https://citizen-registry-api.leohasa.com/renap/api}
+  CLIENT_ID: ${CLIENT_ID:-}
+  CLIENT_SECRET: ${CLIENT_SECRET:-}
+
+x-service-depends-on: &service-depends-on
+  postgres:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
+  eureka-service:
+    condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: electionsgt-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: postgres
+      # Contraseña que usa init-db/01-crear-bases.sh para los usuarios svc_*
+      SVC_DB_PASSWORD: ${SVC_DB_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Los scripts de esta carpeta se ejecutan UNA sola vez, con el volumen vacío
+      - ./init-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Por TCP: durante init-db PostgreSQL solo escucha en el socket local
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: electionsgt-rabbitmq
+    # RabbitMQ guarda sus datos según el hostname: se fija para no perderlos al recrear el contenedor
+    hostname: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"                    # AMQP
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"       # Consola web
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  minio:
+    image: ${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-08-04T00-00-00Z}
+    container_name: electionsgt-minio
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?define MINIO_ROOT_USER en .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?define MINIO_ROOT_PASSWORD en .env}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  eureka-service:
+    build: ../EurekaService
+    image: ${IMAGE_PREFIX:-electionsgt}/eureka-service:${IMAGE_TAG:-0.0.1}
+    container_name: electionsgt-eureka
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  users-service:
+    build: ../Users
+    image: ${IMAGE_PREFIX:-electionsgt}/users-service:${IMAGE_TAG:-0.0.1}
+    container_name: electionsgt-users
+    restart: unless-stopped
+    environment:
+      <<: [*service-environment, *renap-environment]
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_users
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-1h}
+    ports:
+      - "8082:8082"
+    depends_on:
+      <<: *service-depends-on
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  polling-service:
+    build: ../PollingService
+    image: ${IMAGE_PREFIX:-electionsgt}/polling-service:${IMAGE_TAG:-0.0.1}
+    container_name: electionsgt-polling
+    restart: unless-stopped
+    environment:
+      <<: [*service-environment, *renap-environment]
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_polling
+      MINIO_URL: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: ${MINIO_BUCKET:-elections-gt}
+    ports:
+      - "8083:8083"
+    depends_on:
+      <<: *service-depends-on
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8083/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  census-service:
+    build: ../CensusService
+    image: ${IMAGE_PREFIX:-electionsgt}/census-service:${IMAGE_TAG:-0.0.1}
+    container_name: electionsgt-census
+    restart: unless-stopped
+    environment:
+      <<: [*service-environment, *renap-environment]
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_census
+    ports:
+      - "8084:8084"
+    depends_on:
+      <<: *service-depends-on
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8084/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  voting-service:
+    build: ../VotingService
+    image: ${IMAGE_PREFIX:-electionsgt}/voting-service:${IMAGE_TAG:-0.0.1}
+    container_name: electionsgt-voting
+    restart: unless-stopped
+    environment:
+      <<: *service-environment
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_voting
+    ports:
+      - "8085:8085"
+    depends_on:
+      <<: *service-depends-on
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8085/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  notification-service:
+    build: ../NotificationService
+    image: ${IMAGE_PREFIX:-electionsgt}/notification-service:${IMAGE_TAG:-0.0.1}
+    container_name: electionsgt-notification
+    restart: unless-stopped
+    environment:
+      <<: *service-environment
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_notifications
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-false}
+    ports:
+      - "8086:8086"
+    depends_on:
+      <<: *service-depends-on
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8086/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  # Solo espera a Eureka: si un servicio está caído, los demás siguen disponibles.
+  gateway:
+    build: ../Gateway
+    image: ${IMAGE_PREFIX:-electionsgt}/gateway:${IMAGE_TAG:-0.0.1}
+    container_name: electionsgt-gateway
+    restart: unless-stopped
+    environment:
+      EUREKA_URL: http://eureka-service:8081/eureka/
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      eureka-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  minio_data:
