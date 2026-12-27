@@ -1,0 +1,290 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Ejecute antes el login de 03-reloj.http.
+# Sin los datos de demostración, que ya traen una elección abierta.
+
+### 1. Crear elección: 201
+POST {{baseUrl}}/api/elecciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "{{eleccion}}",
+  "nombre": "Elecciones de prueba",
+  "calendario": {
+    "limitePartidos": "2027-02-01T00:00:00",
+    "limiteCandidaturas": "2027-03-01T00:00:00",
+    "limiteEmpadronamiento": "2027-05-01T00:00:00",
+    "inicioJornada": "2027-06-27T07:00:00",
+    "cierreJornada": "2027-06-27T18:00:00"
+  }
+}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 2. Listar elecciones, anónimo: 200
+GET {{baseUrl}}/api/elecciones?pagina=0&tamano=20
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 3. Consultar elección: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 4. Modificar elección: 200
+PUT {{baseUrl}}/api/elecciones/{{eleccion}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Elecciones de prueba 2027",
+  "calendario": {
+    "limitePartidos": "2027-02-01T00:00:00",
+    "limiteCandidaturas": "2027-03-01T00:00:00",
+    "limiteEmpadronamiento": "2027-05-01T00:00:00",
+    "inicioJornada": "2027-06-27T07:00:00",
+    "cierreJornada": "2027-06-27T18:00:00"
+  },
+  "version": 0
+}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 5. Crear centro: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "CV-0101",
+  "nombre": "Centro Guatemala",
+  "direccion": "Parque central",
+  "departamento": "01",
+  "municipio": "0101"
+}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 6. Crear mesa: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101/mesas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "M1",
+  "capacidad": 300
+}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 7. Listar centros con ocupación: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/centros
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 8. Listar mesas disponibles: 200
+GET {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101/mesas
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 9. Programar antes de la fecha: 409
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "estado": "PROGRAMADA"
+}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código transicion-fuera-de-fecha", () =>
+        client.assert(response.body.codigo === "transicion-fuera-de-fecha", "Otro código de error"));
+%}
+
+### 10. Segunda elección sin publicar: 409
+POST {{baseUrl}}/api/elecciones
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "EG-OTRA",
+  "nombre": "Otra elección",
+  "calendario": {
+    "limitePartidos": "2027-02-01T00:00:00",
+    "limiteCandidaturas": "2027-03-01T00:00:00",
+    "limiteEmpadronamiento": "2027-05-01T00:00:00",
+    "inicioJornada": "2027-06-27T07:00:00",
+    "cierreJornada": "2027-06-27T18:00:00"
+  }
+}
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código eleccion-en-curso", () =>
+        client.assert(response.body.codigo === "eleccion-en-curso", "Otro código de error"));
+%}
+
+### 11. Crear un centro que se eliminará: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "CV-0102",
+  "nombre": "Centro temporal",
+  "direccion": "Calle real",
+  "departamento": "01",
+  "municipio": "0102"
+}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 12. Crear su mesa: 201
+POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "codigo": "M1",
+  "capacidad": 300
+}
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 13. Modificar centro: 200
+PUT {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Centro temporal modificado",
+  "direccion": "Calle real, zona 1",
+  "departamento": "01",
+  "municipio": "0102"
+}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 14. Modificar mesa: 200
+PUT {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "capacidad": 350
+}
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+### 15. Capacidad de mesa no positiva: 400
+PUT {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "capacidad": 0
+}
+
+> {%
+    client.test("Responde 400", () =>
+        client.assert(response.status === 400, "Respondió " + response.status));
+    client.test("Código validacion", () =>
+        client.assert(response.body.codigo === "validacion", "Otro código de error"));
+%}
+
+### 16. Eliminar mesa: 204
+DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 204", () =>
+        client.assert(response.status === 204, "Respondió " + response.status));
+%}
+
+### 17. Eliminar centro: 204
+DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 204", () =>
+        client.assert(response.status === 204, "Respondió " + response.status));
+%}
+
+# Cada servicio valida por sí mismo: estas peticiones no pasan por el Gateway.
+
+### 18. Directo al servicio, sin token: 401
+GET {{urlAdminElectoral}}/api/elecciones/{{eleccion}}/centros
+
+> {%
+    client.test("Responde 401", () =>
+        client.assert(response.status === 401, "Respondió " + response.status));
+    client.test("Código no-autenticado", () =>
+        client.assert(response.body.codigo === "no-autenticado", "Otro código de error"));
+%}
+
+### 19. Directo al servicio, sin permiso (requiere el login de 01-acceso.http): 403
+GET {{urlAdminElectoral}}/api/elecciones/{{eleccion}}/centros
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Responde 403", () =>
+        client.assert(response.status === 403, "Respondió " + response.status));
+%}
+
+### 20. Un usuario no puede usar las rutas internas: 403
+DELETE {{urlAdminElectoral}}/internal/reservas/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 403", () =>
+        client.assert(response.status === 403, "Respondió " + response.status));
+%}
+
+### 21. El Gateway no expone las rutas internas: 404
+DELETE {{baseUrl}}/internal/reservas/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Responde 404", () =>
+        client.assert(response.status === 404, "Respondió " + response.status));
+%}

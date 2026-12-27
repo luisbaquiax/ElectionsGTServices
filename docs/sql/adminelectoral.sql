@@ -1,6 +1,7 @@
 -- AdminElectoralService (monolito): elecciones, centros, mesas, partidos, candidaturas y archivos
 -- Base: bd_adminelectoral · Usuario: svc_adminelectoral
 -- Ningún otro servicio lee ni escribe estas tablas. Los ids de otros servicios no llevan FK.
+-- Diseño completo. Lo que se ejecuta está en AdminElectoralService/src/main/resources/db/migration.
 
 CREATE SCHEMA IF NOT EXISTS shared;
 CREATE SCHEMA IF NOT EXISTS adminelectoral;
@@ -40,7 +41,9 @@ CREATE TABLE adminelectoral.polling_center (
     name            VARCHAR(150) NOT NULL,
     address         VARCHAR(250) NOT NULL,
     department_code CHAR(2)      NOT NULL,                  -- catálogo RENAP
+    department_name VARCHAR(100) NOT NULL,                  -- nombre en RENAP al crear o modificar el centro
     municipality_code CHAR(4)    NOT NULL,                  -- catálogo RENAP; se valida que pertenezca al departamento
+    municipality_name VARCHAR(100) NOT NULL,
     created_at      TIMESTAMPTZ  NOT NULL DEFAULT now(),
     CONSTRAINT uq_polling_center_code UNIQUE (election_id, code),
     CONSTRAINT ck_polling_center_dep CHECK (department_code ~ '^[0-9]{2}$'),
@@ -59,7 +62,7 @@ CREATE TABLE adminelectoral.polling_table (
     -- Última barrera ante concurrencia: la base de datos nunca permite exceder la capacidad.
     CONSTRAINT ck_polling_table_occupied CHECK (occupied >= 0 AND occupied <= capacity)
 );
--- Ocupar un lugar: UPDATE ... SET occupied = occupied + 1 WHERE id = ? AND occupied < capacity (0 filas = sin cupo).
+-- Reservar y liberar bloquean la fila de la mesa; el CHECK impide exceder la capacidad.
 
 -- Reservas de lugar de la SAGA de empadronamiento. saga_id hace idempotentes reservar y liberar.
 --   Reservar: insertar la fila y sumar 1 a occupied, en la misma transacción.
@@ -156,7 +159,7 @@ CREATE TABLE adminelectoral.review_history (
     previous_status VARCHAR(12),                              -- NULL en la solicitud nueva
     new_status      VARCHAR(12) NOT NULL,
     reason          VARCHAR(500),
-    actor_user_id   BIGINT      NOT NULL,                     -- UsersService (sin FK)
+    actor_user_id   BIGINT      NOT NULL,                     -- Users (sin FK)
     acted_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT ck_review_history_target CHECK ((party_id IS NOT NULL)::int + (candidacy_id IS NOT NULL)::int = 1),
     CONSTRAINT ck_review_history_status CHECK (
@@ -176,7 +179,7 @@ CREATE TABLE files.stored_file (
     content_type     VARCHAR(100) NOT NULL,
     size_bytes       BIGINT       NOT NULL,
     visibility       VARCHAR(10)  NOT NULL DEFAULT 'PRIVATE',
-    uploaded_by_user_id BIGINT    NOT NULL,                   -- UsersService (sin FK)
+    uploaded_by_user_id BIGINT    NOT NULL,                   -- Users (sin FK)
     created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
     CONSTRAINT uq_stored_file_object UNIQUE (bucket, object_key),
     CONSTRAINT ck_stored_file_visibility CHECK (visibility IN ('PUBLIC', 'PRIVATE')),

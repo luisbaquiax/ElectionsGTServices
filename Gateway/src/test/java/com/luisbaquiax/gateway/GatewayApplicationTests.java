@@ -7,6 +7,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -48,5 +51,15 @@ class GatewayApplicationTests {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.codigo").value("servicio-no-disponible"));
+    }
+
+    @Test
+    void unaRutaInexistenteOInternaResponde404ConProblemDetails() throws Exception {
+        for (String ruta : List.of("/api/ruta-protegida", "/internal/reservas/1"))
+            mvc.perform(get(ruta).with(jwt()))
+                    .andExpect(status().isNotFound())
+                    .andExpect(content()
+                            .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.codigo").value("recurso-no-encontrado"));
     }
 }

@@ -1,0 +1,137 @@
+# Cliente HTTP de IntelliJ, ambiente "dev". Ejecutar en orden sobre una base nueva.
+# Los CUI son ficticios y pertenecen al RENAP simulado.
+
+### 1. Registro correcto: 201
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "{{cui}}", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+> {%
+    client.test("Responde 201", () =>
+        client.assert(response.status === 201, "Respondió " + response.status));
+%}
+
+### 2. CUI ya registrado: 409
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "{{cui}}", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+> {%
+    client.test("Responde 409", () =>
+        client.assert(response.status === 409, "Respondió " + response.status));
+    client.test("Código cuenta-ya-registrada", () =>
+        client.assert(response.body.codigo === "cuenta-ya-registrada", "Otro código de error"));
+%}
+
+### 3. Campos inválidos: 400
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "123", "correo": "no-es-correo", "contrasena": "corta" }
+
+> {%
+    client.test("Responde 400", () =>
+        client.assert(response.status === 400, "Respondió " + response.status));
+    client.test("Código validacion", () =>
+        client.assert(response.body.codigo === "validacion", "Otro código de error"));
+%}
+
+### 4. Ciudadano inhabilitado: 422
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "{{cuiInhabilitado}}", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+> {%
+    client.test("Responde 422", () =>
+        client.assert(response.status === 422, "Respondió " + response.status));
+    client.test("Código ciudadano-inhabilitado", () =>
+        client.assert(response.body.codigo === "ciudadano-inhabilitado", "Otro código de error"));
+%}
+
+### 5. CUI inexistente: 422
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "1111111111111", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+> {%
+    client.test("Responde 422", () =>
+        client.assert(response.status === 422, "Respondió " + response.status));
+    client.test("Código ciudadano-no-encontrado", () =>
+        client.assert(response.body.codigo === "ciudadano-no-encontrado", "Otro código de error"));
+%}
+
+### 6. RENAP no disponible (CUI reservado): 503
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "9999999990001", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+> {%
+    client.test("Responde 503", () =>
+        client.assert(response.status === 503, "Respondió " + response.status));
+    client.test("Código renap-no-disponible", () =>
+        client.assert(response.body.codigo === "renap-no-disponible", "Otro código de error"));
+%}
+
+### 7. RENAP demora 30 s (CUI reservado): 504 al cumplirse RENAP_TIEMPO_TOTAL
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{ "cui": "9999999990003", "correo": "{{correo}}", "contrasena": "{{clave}}" }
+
+> {%
+    client.test("Responde 504", () =>
+        client.assert(response.status === 504, "Respondió " + response.status));
+    client.test("Código renap-tiempo-agotado", () =>
+        client.assert(response.body.codigo === "renap-tiempo-agotado", "Otro código de error"));
+%}
+
+### 8. Login correcto: 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "{{cui}}", "contrasena": "{{clave}}" }
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+    client.global.set("token", response.body.token);
+%}
+
+### 9. Credenciales incorrectas: 401
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "{{cui}}", "contrasena": "incorrecta" }
+
+> {%
+    client.test("Responde 401", () =>
+        client.assert(response.status === 401, "Respondió " + response.status));
+    client.test("Código credenciales-invalidas", () =>
+        client.assert(response.body.codigo === "credenciales-invalidas", "Otro código de error"));
+%}
+
+### 10. Ruta protegida sin token: 401
+GET {{baseUrl}}/api/ruta-protegida
+
+> {%
+    client.test("Responde 401", () =>
+        client.assert(response.status === 401, "Respondió " + response.status));
+    client.test("Código no-autenticado", () =>
+        client.assert(response.body.codigo === "no-autenticado", "Otro código de error"));
+%}
+
+### 11. La misma ruta con token: 404, porque la identidad ya es válida
+GET {{baseUrl}}/api/ruta-protegida
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Responde 404", () =>
+        client.assert(response.status === 404, "Respondió " + response.status));
+    client.test("Código recurso-no-encontrado", () =>
+        client.assert(response.body.codigo === "recurso-no-encontrado", "Otro código de error"));
+%}

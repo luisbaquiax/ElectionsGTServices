@@ -4,7 +4,7 @@
 
 Aceptado el 27 de diciembre de 2026.
 Implementado: rutas del Gateway, validación en cada servicio, credencial de servicio y traza por HTTP.
-Pendiente: los endpoints internos.
+También los endpoints internos de reservas. Pendiente: el de contacto en `Users` y las llamadas desde los clientes.
 
 ## Contexto
 
