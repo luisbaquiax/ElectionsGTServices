@@ -1,0 +1,42 @@
+# Cliente HTTP de IntelliJ, ambiente "demo". Requiere el sistema levantado con docker-compose.demo.yml.
+# Sin token.
+
+### 1. Logotipo de un partido aprobado: 200
+GET {{baseUrl}}/api/archivos/1
+
+> {%
+    client.test("Responde 200", () =>
+        client.assert(response.status === 200, "Respondió " + response.status));
+%}
+
+>>! ../descargas/demo-partido-logotipo.png
+
+### 2. Documento privado: 404
+GET {{baseUrl}}/api/archivos/2
+
+> {%
+    client.test("Responde 404", () =>
+        client.assert(response.status === 404, "Respondió " + response.status));
+    client.test("Código archivo-no-encontrado", () =>
+        client.assert(response.body.codigo === "archivo-no-encontrado", "Otro código de error"));
+%}
+
+### 3. Archivo inexistente: 404, igual que uno privado
+GET {{baseUrl}}/api/archivos/999999
+
+> {%
+    client.test("Responde 404", () =>
+        client.assert(response.status === 404, "Respondió " + response.status));
+    client.test("Código archivo-no-encontrado", () =>
+        client.assert(response.body.codigo === "archivo-no-encontrado", "Otro código de error"));
+%}
+
+### 4. Id no numérico: 400
+GET {{baseUrl}}/api/archivos/abc
+
+> {%
+    client.test("Responde 400", () =>
+        client.assert(response.status === 400, "Respondió " + response.status));
+    client.test("Código solicitud-invalida", () =>
+        client.assert(response.body.codigo === "solicitud-invalida", "Otro código de error"));
+%}

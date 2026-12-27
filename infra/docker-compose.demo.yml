@@ -1,0 +1,86 @@
+# Sistema completo con los datos ficticios de cada servicio (perfil "demo-datos").
+# No usar en producción: sus cuentas tienen contraseñas publicadas en el repositorio.
+#
+# Es otro proyecto de Compose, con volúmenes propios: nunca toca los datos del arranque normal. Usan los
+# mismos puertos y nombres de contenedor, así que primero hay que detener el otro (no borra datos):
+#
+#   docker compose down
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+#
+# Volver al sistema normal:
+#   docker compose -p electionsgt-demo down
+#   docker compose up -d
+#
+# Empezar la demostración de nuevo, con la elección abierta desde hoy (borra SOLO los datos de demostración):
+#   docker compose -p electionsgt-demo down -v
+#
+# Correos: http://localhost:8025 (Mailpit; no salen a Internet).
+
+name: electionsgt-demo
+
+x-demo-environment: &demo-environment
+  SPRING_PROFILES_ACTIVE: demo-datos
+  DEMO_FECHA_BASE: ${DEMO_FECHA_BASE:-}
+
+services:
+  users-service:
+    environment:
+      <<: *demo-environment
+      # El personal ya viene en los datos de demostración
+      ADMIN_USERNAME: ""
+      REVISOR1_USERNAME: ""
+      REVISOR2_USERNAME: ""
+
+  admin-electoral-service:
+    environment:
+      <<: *demo-environment
+      DEMO_DURACION_JORNADA: ${DEMO_DURACION_JORNADA:-7 days}
+      MINIO_BUCKET: elections-gt
+      RELOJ_CONFIGURABLE: "true"
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+
+  padron-service:
+    environment:
+      <<: *demo-environment
+      RELOJ_CONFIGURABLE: "true"
+
+  voting-service:
+    environment:
+      <<: *demo-environment
+      DEMO_DURACION_JORNADA: ${DEMO_DURACION_JORNADA:-7 days}
+      RELOJ_CONFIGURABLE: "true"
+
+  notification-service:
+    environment:
+      <<: *demo-environment
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_SMTP_AUTH: "false"
+      MAIL_SMTP_STARTTLS: "false"
+      MAIL_REMITENTE: elecciones@example.com
+
+  # Recibe los correos: los ciudadanos ficticios usan direcciones @example.com
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: electionsgt-mailpit
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
+  # Crea el bucket privado y sube los archivos que referencian los datos de demostración
+  minio-init:
+    image: ${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-08-04T00-00-00Z}
+    container_name: electionsgt-minio-init
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ./demo/minio:/init:ro
+    entrypoint: ["sh", "/init/init.sh"]
+    depends_on:
+      minio:
+        condition: service_healthy
