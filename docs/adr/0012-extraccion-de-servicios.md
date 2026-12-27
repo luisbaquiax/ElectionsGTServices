@@ -3,7 +3,7 @@
 ## Estado
 
 Aceptado el 27 de diciembre de 2026. Reemplaza el ADR 0003.
-Implementado: los siete proyectos, sus bases y la lógica de `Users`.
+Implementado: los siete proyectos, sus bases y su lógica.
 
 ## Contexto
 
@@ -38,7 +38,6 @@ hace `Users`:
 - El formato, el emisor (`iss=electionsgt`) y el secreto compartido son los del Proyecto 1. El Gateway y los
   servicios validan los tokens como pide la sección 9.
 - El acoplamiento era bajo: `users` solo dependía de RENAP, y solo notificaciones consumía su API.
-- El catedrático dejó la descomposición a criterio del estudiante.
 
 ## Alternativas
 

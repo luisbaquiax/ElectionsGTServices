@@ -253,8 +253,13 @@ Content-Type: application/json
 %}
 
 ### 16. Empadronarse: 201, con el centro y la mesa
-# Antes, espere 3 segundos: la elección llega a PadronService en un evento. Si responde 404
+# Espera 4 segundos: la elección llega a PadronService en un evento. Si responde 404
 # eleccion-no-encontrada, repita la petición.
+< {%
+    // Pausa de 4 segundos, por si se ejecuta el archivo completo.
+    const fin = Date.now() + 4000;
+    while (Date.now() < fin) {}
+%}
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenVotante}}
 

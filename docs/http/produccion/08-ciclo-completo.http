@@ -1,8 +1,8 @@
 # Cliente HTTP de IntelliJ, ambiente "dev". Requiere RELOJ_CONFIGURABLE=true en infra/.env.
 # Ejecute antes 01, 03, 04, 05 y 06, en la misma base: la elección debe estar PROGRAMADA y con un
 # empadronado. Se recorre una vez por base.
-# Ejecute las peticiones una por una: algunas esperan un evento de otro servicio, que tarda uno o dos
-# segundos. Si se adelanta, repita la petición.
+# Se puede ejecutar el archivo completo: las peticiones que dependen de un evento de otro servicio
+# hacen una pausa de 4 segundos. Si alguna aún se adelanta, repítala.
 
 ### 1. Login del administrador: 200
 POST {{baseUrl}}/api/auth/login
@@ -133,7 +133,12 @@ Authorization: Bearer {{token}}
 %}
 
 ### 11. Votar sin estar empadronado: 403
-# Espere 3 segundos: VotingService recibe EleccionAbierta por RabbitMQ.
+# Espera 4 segundos: VotingService recibe EleccionAbierta por RabbitMQ.
+< {%
+    // Pausa de 4 segundos, por si se ejecuta el archivo completo.
+    const fin = Date.now() + 4000;
+    while (Date.now() < fin) {}
+%}
 POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -245,7 +250,12 @@ Content-Type: application/json
 %}
 
 ### 19. Verificar los totales: 200
-# Espere 3 segundos: el escrutinio empieza al llegar EleccionCerrada.
+# Espera 4 segundos: el escrutinio empieza al llegar EleccionCerrada.
+< {%
+    // Pausa de 4 segundos, por si se ejecuta el archivo completo.
+    const fin = Date.now() + 4000;
+    while (Date.now() < fin) {}
+%}
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/verificacion
 Authorization: Bearer {{tokenAdmin}}
 
@@ -295,7 +305,12 @@ Content-Type: application/json
 %}
 
 ### 23. La elección quedó publicada: 200
-# Espere 3 segundos: AdminElectoralService recibe ResultadosDefinitivosPublicados.
+# Espera 4 segundos: AdminElectoralService recibe ResultadosDefinitivosPublicados.
+< {%
+    // Pausa de 4 segundos, por si se ejecuta el archivo completo.
+    const fin = Date.now() + 4000;
+    while (Date.now() < fin) {}
+%}
 GET {{baseUrl}}/api/elecciones/{{eleccion}}
 
 > {%

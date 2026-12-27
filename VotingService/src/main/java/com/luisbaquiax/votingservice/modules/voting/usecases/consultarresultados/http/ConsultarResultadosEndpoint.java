@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +46,7 @@ class ConsultarResultadosEndpoint {
             value = "/api/elecciones/{codigo}/resultados",
             produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_PDF_VALUE})
     @Operation(summary = "Resultados publicados en JSON, o en PDF si son definitivos")
+    @SecurityRequirements
     @ApiResponse(responseCode = "200", content = {
             @Content(
                     mediaType = MediaType.APPLICATION_JSON_VALUE,

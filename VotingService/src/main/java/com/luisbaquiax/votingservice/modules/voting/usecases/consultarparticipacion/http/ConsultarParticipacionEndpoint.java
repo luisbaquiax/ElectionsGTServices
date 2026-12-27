@@ -5,6 +5,7 @@ import com.luisbaquiax.votingservice.modules.shared.application.api.pagination.S
 import com.luisbaquiax.votingservice.modules.voting.usecases.consultarparticipacion.application.ConsultarParticipacionQuery;
 import com.luisbaquiax.votingservice.modules.voting.usecases.consultarparticipacion.application.ConsultarParticipacionUseCase;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ class ConsultarParticipacionEndpoint {
 
     @GetMapping("/api/elecciones/{codigo}/participacion")
     @Operation(summary = "Participación y abstención por ámbito, desde la apertura")
+    @SecurityRequirements
     Pagina<ConsultarParticipacionResponse> consultar(
             @PathVariable("codigo") String codigo,
             @Valid @ParameterObject ConsultarParticipacionRequest request,

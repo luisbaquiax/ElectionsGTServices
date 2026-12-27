@@ -23,20 +23,20 @@ ya está implementada.
 
 ## Proyecto 1
 
-Están en `docs/adr` del repositorio del Proyecto 1.
+Se copian sin cambios en [proyecto1](proyecto1). La tabla indica qué sigue vigente.
 
 | ADR | Situación en el Proyecto 2 |
 |---|---|
-| 0001 Monolito modular | Vigente dentro de `AdminElectoralService`. Los servicios los define el 0012. |
-| 0002 Idempotencia | Vigente para el voto y los códigos únicos. No se migró `idempotency_key`, que ninguna clase usaba. |
-| 0003 Preparación para microservicios | Reemplazado por el 0012. |
-| 0004 RENAP sin réplica local | Vigente en cada servicio que consulta RENAP. Lo amplía el 0019. |
-| 0005 Archivos | Vigente en `AdminElectoralService`. |
-| 0006 Asignación de mesas | Vigente el criterio. La transacción única la reemplaza el 0013. |
-| 0007 Correo | Vigente SMTP. El registro y los reintentos cambian con los eventos (0015 y 0017). |
-| 0008 Privacidad del voto | Vigente. El 0018 cambia cuándo ocurre el escrutinio. |
-| 0009 PDF, 0010 SQL directo | Vigentes en `VotingService`. |
-| 0011 Vertical Slice Architecture | Vigente en todos los servicios. |
+| [0001](proyecto1/0001-monolito-modular-ddd.md) Monolito modular | Vigente dentro de `AdminElectoralService`. Los servicios los define el 0012. |
+| [0002](proyecto1/0002-idempotencia.md) Idempotencia | Vigente para el voto y los códigos únicos. No se migró `idempotency_key`, que ninguna clase usaba. |
+| [0003](proyecto1/0003-preparacion-microservicios.md) Preparación para microservicios | Reemplazado por el 0012. |
+| [0004](proyecto1/0004-renap-sin-replica-local.md) RENAP sin réplica local | Vigente en cada servicio que consulta RENAP. Lo amplía el 0019. |
+| [0005](proyecto1/0005-almacenamiento-de-archivos.md) Archivos | Vigente en `AdminElectoralService`. |
+| [0006](proyecto1/0006-asignacion-de-mesas.md) Asignación de mesas | Vigente el criterio. La transacción única la reemplaza el 0013. |
+| [0007](proyecto1/0007-correo-electronico.md) Correo | Vigente SMTP; el servidor de la entrega pasa a ser Mailpit (0019). El registro y los reintentos cambian con los eventos (0015 y 0017). |
+| [0008](proyecto1/0008-privacidad-y-consistencia-del-voto.md) Privacidad del voto | Vigente. El 0018 cambia cuándo ocurre el escrutinio. |
+| [0009](proyecto1/0009-pdf-de-resultados.md) PDF, [0010](proyecto1/0010-sql-directo-en-voting.md) SQL directo | Vigentes en `VotingService`. |
+| [0011](proyecto1/0011-vertical-slice-architecture.md) Vertical Slice Architecture | Vigente en todos los servicios. |
 
 ## Al agregar o cambiar un ADR
 

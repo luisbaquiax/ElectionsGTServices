@@ -1,7 +1,7 @@
 # Cliente HTTP de IntelliJ, ambiente "demo". Requiere el sistema levantado con docker-compose.demo.yml.
 # Votar, cerrar, escrutar y publicar. Se recorre una vez por base.
-# Ejecute las peticiones una por una: algunas esperan un evento de otro servicio, que tarda uno o dos
-# segundos. Si se adelanta, repita la petición.
+# Se puede ejecutar el archivo completo: las peticiones que dependen de un evento de otro servicio
+# hacen una pausa de 4 segundos. Si alguna aún se adelanta, repítala.
 
 ### 1. Login de un ciudadano que aún no vota: 200
 POST {{baseUrl}}/api/auth/login
@@ -134,7 +134,12 @@ Content-Type: application/json
 %}
 
 ### 12. Verificar los totales: 200
-# Espere 3 segundos: el escrutinio empieza al llegar EleccionCerrada.
+# Espera 4 segundos: el escrutinio empieza al llegar EleccionCerrada.
+< {%
+    // Pausa de 4 segundos, por si se ejecuta el archivo completo.
+    const fin = Date.now() + 4000;
+    while (Date.now() < fin) {}
+%}
 GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/verificacion
 Authorization: Bearer {{tokenAdmin}}
 
@@ -170,7 +175,12 @@ Content-Type: application/json
 %}
 
 ### 15. La elección quedó publicada: 200
-# Espere 3 segundos: AdminElectoralService recibe ResultadosDefinitivosPublicados.
+# Espera 4 segundos: AdminElectoralService recibe ResultadosDefinitivosPublicados.
+< {%
+    // Pausa de 4 segundos, por si se ejecuta el archivo completo.
+    const fin = Date.now() + 4000;
+    while (Date.now() < fin) {}
+%}
 GET {{baseUrl}}/api/elecciones/{{eleccion}}
 
 > {%

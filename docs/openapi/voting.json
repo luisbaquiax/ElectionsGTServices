@@ -262,7 +262,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       }
     },
     "/api/elecciones/{codigo}/resultados/verificacion": {
@@ -395,7 +396,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       }
     },
     "/api/elecciones/{codigo}/papeleta": {
