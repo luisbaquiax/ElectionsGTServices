@@ -1,7 +1,7 @@
 # 04 · Eventos y contratos
 
 El nombre, versión, productor, consumidores, campos y ejemplo de cada evento están en el
-[catálogo de eventos](../eventos.md). Aquí se explica cómo viajan.
+[catálogo de eventos](../events/eventos.md). Aquí se explica cómo viajan.
 
 ## Quién publica y quién consume
 

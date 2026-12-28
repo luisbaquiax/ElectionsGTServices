@@ -31,6 +31,7 @@ En `infra/.env`, `IMAGE_PREFIX=luisbaquiax` e `IMAGE_TAG` con la versión public
 ```bash
 docker compose pull
 docker compose up -d --no-build
+docker compose ps
 ```
 
 `--no-build` asegura que se usen las imágenes descargadas y no se compile nada. Con la demostración, agregar

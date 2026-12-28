@@ -31,7 +31,7 @@ flowchart TB
 El representante no es un rol: se deriva de haber inscrito un partido. El administrador y los revisores se crean
 al arrancar, desde la configuración.
 
-## C4 · Nivel 2: contenedores
+## Arquitectura del sistema (C4 · Nivel 2: contenedores)
 
 ```mermaid
 flowchart TB
@@ -152,6 +152,48 @@ modules/padron
 - `VotingService` usa SQL directo, sin JPA ([ADR 0010](../adr/proyecto1/0010-sql-directo-en-voting.md)).
 - No hay librería de negocio compartida. `EventsElectionsGt`, publicada en JitPack, contiene solo la mecánica de
   los eventos.
+
+### Arquitectura interna de un servicio
+
+Ejemplo real: empadronarse, en `PadronService`. Las flechas indican quién usa o conoce a quién.
+
+```mermaid
+flowchart TB
+    subgraph slice["usecases/empadronar: todo lo de esta operación"]
+        endpoint["<b>http</b><br/>EmpadronarEndpoint<br/>HttpMapper y Response"]:::http
+        usecase["<b>application</b><br/>EmpadronarUseCase<br/>Orquesta, sin transacción"]:::app
+        tx["<b>application</b><br/>EmpadronarTransaccion<br/>Escribe, con @Transactional"]:::app
+    end
+
+    dominio["<b>domain</b><br/>EjecucionSaga, Empadronamiento<br/>reglas y excepciones"]:::dominio
+    puertos["<b>application/port/out</b><br/>IReservaMesa, ISagaRepository<br/>IPadronRepository, IEleccionRepository"]:::puerto
+
+    subgraph infra["infrastructure"]
+        http["<b>http</b><br/>AdminElectoralReservaAdapter"]:::infra
+        jpa["<b>persistence</b><br/>SagaPersistenceAdapter<br/>PadronPersistenceAdapter<br/>EleccionPersistenceAdapter"]:::infra
+    end
+
+    endpoint --> usecase
+    usecase --> tx
+    usecase --> puertos
+    tx --> puertos
+    tx --> dominio
+    puertos --> dominio
+    http -.->|implementa| puertos
+    jpa -.->|implementa| puertos
+
+    classDef http fill:#08427b,color:#fff,stroke:#052e56
+    classDef app fill:#1168bd,color:#fff,stroke:#0b4884
+    classDef dominio fill:#2d6a4f,color:#fff,stroke:#1b4332
+    classDef puerto fill:#6b6b6b,color:#fff,stroke:#4a4a4a
+    classDef infra fill:#8a4b08,color:#fff,stroke:#5c3205
+```
+
+- **Vertical Slice:** la petición, el caso de uso y la respuesta de una operación están en la misma carpeta.
+- **Clean Architecture:** el dominio no conoce a nadie de fuera. El caso de uso solo conoce interfaces, y la
+  infraestructura las implementa.
+- **Transacciones:** `EmpadronarUseCase` llama a RENAP y a `AdminElectoralService` sin ninguna transacción abierta;
+  cada escritura ocurre en `EmpadronarTransaccion`.
 
 ## Estados de la elección
 

@@ -22,7 +22,7 @@ normal, las variables de `.env` y el orden de las peticiones están en [infra/RE
 |---|---|
 | [Manual técnico](docs/manual_tecnico/README.md) | Arquitectura, SAGA, datos, seguridad y pruebas |
 | [Decisiones de arquitectura](docs/adr/README.md) | ADR del proyecto |
-| [Catálogo de eventos](docs/eventos.md) | Eventos, campos y ejemplos |
+| [Catálogo de eventos](docs/events/eventos.md) | Eventos, campos y ejemplos |
 | [OpenAPI](docs/openapi) | Contrato de cada servicio |
 | [Peticiones `.http`](docs/http) | Recorridos de demostración y completo |
 | [Docker Hub](docs/dockerhub/README.md) | Imágenes publicadas y cómo arrancar desde ellas |
