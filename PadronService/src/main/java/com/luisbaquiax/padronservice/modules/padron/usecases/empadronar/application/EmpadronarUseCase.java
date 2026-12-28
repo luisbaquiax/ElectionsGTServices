@@ -43,7 +43,9 @@ public class EmpadronarUseCase {
         return registrar(solicitud, ciudadano, verificadoEn, mesa);
     }
 
-    /** Termina dejando constancia de que se va a reservar, antes de hacerlo. */
+    /**
+     * Termina dejando constancia de que se va a reservar, antes de hacerlo.
+     */
     private CiudadanoResumen validarEnRenap(SolicitudIniciada solicitud) {
         try {
             CiudadanoResumen ciudadano = validadorCiudadano.validar(
@@ -85,8 +87,13 @@ public class EmpadronarUseCase {
         try {
             return transaccion.registrar(solicitud, ciudadano, verificadoEn, mesa);
         } catch (RuntimeException ex) {
-            compensar(solicitud.sagaId(), ex, () -> transaccion.marcarRegistroFallido(
-                    solicitud.sagaId(), mesa.mesaId(), Fallos.desde(ex)));
+            compensar(
+                    solicitud.sagaId(),
+                    ex,
+                    () -> transaccion.marcarRegistroFallido(
+                            solicitud.sagaId(),
+                            mesa.mesaId(),
+                            Fallos.desde(ex)));
             throw ex;
         }
     }

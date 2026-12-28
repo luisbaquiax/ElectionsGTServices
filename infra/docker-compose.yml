@@ -133,7 +133,7 @@ services:
 
   eureka-service:
     build: ../EurekaService
-    image: ${IMAGE_PREFIX:-electionsgt}/eureka-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-eureka-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-eureka
     restart: unless-stopped
     ports:
@@ -147,7 +147,7 @@ services:
 
   users-service:
     build: ../Users
-    image: ${IMAGE_PREFIX:-electionsgt}/users-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-users-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-users
     restart: unless-stopped
     environment:
@@ -177,7 +177,7 @@ services:
 
   admin-electoral-service:
     build: ../AdminElectoralService
-    image: ${IMAGE_PREFIX:-electionsgt}/admin-electoral-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-admin-electoral-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-admin-electoral
     restart: unless-stopped
     environment:
@@ -204,7 +204,7 @@ services:
 
   padron-service:
     build: ../PadronService
-    image: ${IMAGE_PREFIX:-electionsgt}/padron-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-padron-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-padron
     restart: unless-stopped
     environment:
@@ -228,7 +228,7 @@ services:
 
   voting-service:
     build: ../VotingService
-    image: ${IMAGE_PREFIX:-electionsgt}/voting-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-voting-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-voting
     restart: unless-stopped
     environment:
@@ -249,7 +249,7 @@ services:
 
   notification-service:
     build: ../NotificationService
-    image: ${IMAGE_PREFIX:-electionsgt}/notification-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-notification-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-notification
     restart: unless-stopped
     environment:
@@ -279,7 +279,7 @@ services:
   # Solo espera a Eureka: si un servicio está caído, los demás siguen disponibles.
   gateway:
     build: ../Gateway
-    image: ${IMAGE_PREFIX:-electionsgt}/gateway:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-gateway:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-gateway
     restart: unless-stopped
     environment:
