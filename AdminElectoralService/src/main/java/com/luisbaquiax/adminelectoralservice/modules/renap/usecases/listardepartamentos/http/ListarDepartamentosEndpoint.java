@@ -17,7 +17,7 @@ class ListarDepartamentosEndpoint {
 
     private final ListarDepartamentosUseCase listarDepartamentos;
 
-    @GetMapping("/api/departamentos")
+    @GetMapping("/api/v1/departamentos")
     @SecurityRequirements
     @Operation(summary = "Lista los departamentos del catálogo de RENAP")
     List<ListarDepartamentosResponse> listar() {

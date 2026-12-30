@@ -19,7 +19,7 @@ class EliminarMesaEndpoint {
 
     private final EliminarMesaUseCase useCase;
 
-    @DeleteMapping("/api/elecciones/{codigo}/centros/{centro}/mesas/{mesa}")
+    @DeleteMapping("/api/v1/elecciones/{codigo}/centros/{centro}/mesas/{mesa}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Elimina una mesa en CONFIGURACION")

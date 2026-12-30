@@ -8,7 +8,7 @@
 # Al terminar, vuelva a los valores normales y repita el comando.
 
 ### 1. Simular la fecha en PadronService, que se reinició: 200
-PUT {{baseUrl}}/api/clock/padron
+PUT {{baseUrl}}/api/v1/clock/padron
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -20,7 +20,7 @@ Content-Type: application/json
 %}
 
 ### 2. Registrar al ciudadano cuyo registro fallará: 201
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 {"cui": "{{cuiCompensacion}}", "correo": "compensacion@example.com", "contrasena": "{{clave}}"}
@@ -31,7 +31,7 @@ Content-Type: application/json
 %}
 
 ### 3. Su login: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{cuiCompensacion}}", "contrasena": "{{clave}}"}
@@ -43,7 +43,7 @@ Content-Type: application/json
 %}
 
 ### 4. El padrón falla después de reservar: 503
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenCompensacion}}
 
 > {%
@@ -54,7 +54,7 @@ Authorization: Bearer {{tokenCompensacion}}
 %}
 
 ### 5. Su solicitud quedó COMPENSADA: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/solicitudes
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento/solicitudes
 Authorization: Bearer {{tokenCompensacion}}
 
 > {%
@@ -65,7 +65,7 @@ Authorization: Bearer {{tokenCompensacion}}
 %}
 
 ### 6. Los pasos, con LIBERAR_LUGAR al final: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPENSADA
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPENSADA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -76,7 +76,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 7. No está en el padrón: 404
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenCompensacion}}
 
 > {%
@@ -87,7 +87,7 @@ Authorization: Bearer {{tokenCompensacion}}
 %}
 
 ### 8. El lugar está libre en CV-0103: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/ocupacion?nivel=MESA
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/ocupacion?nivel=MESA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -96,7 +96,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 9. Registrar al ciudadano que encontrará el servicio caído: 201
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 {"cui": "{{cuiCircuito}}", "correo": "circuito@example.com", "contrasena": "{{clave}}"}
@@ -107,7 +107,7 @@ Content-Type: application/json
 %}
 
 ### 10. Su login: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{cuiCircuito}}", "contrasena": "{{clave}}"}
@@ -121,7 +121,7 @@ Content-Type: application/json
 ### 11. La reserva no responde: 504, tras tres intentos
 # Antes, en infra: docker compose pause admin-electoral-service
 # "pause" lo congela sin reiniciarlo, así que conserva su reloj simulado. Tarda unos 9 segundos.
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenCircuito}}
 
 > {%
@@ -133,7 +133,7 @@ Authorization: Bearer {{tokenCircuito}}
 
 ### 12. Con el circuito abierto responde de inmediato: 503
 # Ejecútela antes de 10 segundos (CIRCUITO_ESPERA_ABIERTO).
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenCompensacion}}
 
 > {%
@@ -144,7 +144,7 @@ Authorization: Bearer {{tokenCompensacion}}
 %}
 
 ### 13. La compensación pendiente: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPENSANDO
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPENSANDO
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -158,7 +158,7 @@ Authorization: Bearer {{tokenAdmin}}
 # Antes, en infra: docker compose unpause admin-electoral-service
 # Espere 20 segundos: la liberación se reintenta con esperas de 5, 10, 20... segundos. Si aún está
 # COMPENSANDO, repita la petición.
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/solicitudes
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento/solicitudes
 Authorization: Bearer {{tokenCircuito}}
 
 > {%
@@ -169,7 +169,7 @@ Authorization: Bearer {{tokenCircuito}}
 %}
 
 ### 15. El circuito se cierra y puede empadronarse: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenCircuito}}
 
 > {%
@@ -178,7 +178,7 @@ Authorization: Bearer {{tokenCircuito}}
 %}
 
 ### 16. Volver a la hora real en AdminElectoralService: 200
-POST {{baseUrl}}/api/clock/reset
+POST {{baseUrl}}/api/v1/clock/reset
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -187,7 +187,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 17. Volver a la hora real en PadronService: 200
-POST {{baseUrl}}/api/clock/padron/reset
+POST {{baseUrl}}/api/v1/clock/padron/reset
 Authorization: Bearer {{tokenAdmin}}
 
 > {%

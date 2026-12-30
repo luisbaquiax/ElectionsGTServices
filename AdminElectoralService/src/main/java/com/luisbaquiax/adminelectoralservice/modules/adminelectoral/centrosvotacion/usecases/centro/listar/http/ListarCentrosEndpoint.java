@@ -21,7 +21,7 @@ class ListarCentrosEndpoint {
 
     private final ListarCentrosUseCase useCase;
 
-    @GetMapping("/api/elecciones/{codigo}/centros")
+    @GetMapping("/api/v1/elecciones/{codigo}/centros")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Lista los centros con su capacidad y ocupación")
     Pagina<ListarCentrosResponse> listar(

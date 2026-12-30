@@ -2,7 +2,7 @@
 # Consultas públicas, sin login: se pueden repetir. Ejecute antes 03-votacion.http.
 
 ### 1. Estado de la elección: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}
 
 > {%
     client.test("Responde 200", () =>
@@ -12,7 +12,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}
 %}
 
 ### 2. Participación nacional: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=NACIONAL
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/participacion?nivel=NACIONAL
 
 > {%
     client.test("Responde 200", () =>
@@ -22,7 +22,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=NACIONAL
 %}
 
 ### 3. Participación por departamento: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=DEPARTAMENTAL
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/participacion?nivel=DEPARTAMENTAL
 
 > {%
     client.test("Responde 200", () =>
@@ -30,7 +30,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=DEPARTAMENTAL
 %}
 
 ### 4. Participación por municipio: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=MUNICIPAL
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/participacion?nivel=MUNICIPAL
 
 > {%
     client.test("Responde 200", () =>
@@ -38,7 +38,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion?nivel=MUNICIPAL
 %}
 
 ### 5. Resultados nacionales: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?nivel=NACIONAL
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados?nivel=NACIONAL
 Accept: application/json
 
 > {%
@@ -49,7 +49,7 @@ Accept: application/json
 %}
 
 ### 6. Resultados por departamento: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?nivel=DEPARTAMENTAL
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados?nivel=DEPARTAMENTAL
 Accept: application/json
 
 > {%
@@ -58,7 +58,7 @@ Accept: application/json
 %}
 
 ### 7. Resultados de un cargo: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?cargo=PRESIDENCIA
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados?cargo=PRESIDENCIA
 Accept: application/json
 
 > {%
@@ -67,7 +67,7 @@ Accept: application/json
 %}
 
 ### 8. Nivel inválido: 400
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?nivel=MUNDIAL
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados?nivel=MUNDIAL
 Accept: application/json
 
 > {%
@@ -76,7 +76,7 @@ Accept: application/json
 %}
 
 ### 9. Resultados en PDF: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados
 Accept: application/pdf
 
 > {%

@@ -22,7 +22,7 @@ class RevisarCandidaturaEndpoint {
 
     private final RevisarCandidaturaUseCase useCase;
 
-    @PostMapping("/api/candidaturas/{id}/revisiones")
+    @PostMapping("/api/v1/candidaturas/{id}/revisiones")
     @PreAuthorize("hasRole('REVISOR_ELECTORAL')")
     @Operation(summary = "Aprueba, observa o rechaza una candidatura pendiente")
     RevisarCandidaturaResponse revisar(

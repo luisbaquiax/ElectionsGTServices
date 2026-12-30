@@ -31,7 +31,7 @@ final class InscribirCandidaturaHttpMapper {
     }
 
     static InscribirCandidaturaResponse aResponse(InscribirCandidaturaResult result) {
-        String ruta = "/api/candidaturas/" + result.id();
+        String ruta = "/api/v1/candidaturas/" + result.id();
         return new InscribirCandidaturaResponse(
                 result.id(),
                 result.eleccion(),

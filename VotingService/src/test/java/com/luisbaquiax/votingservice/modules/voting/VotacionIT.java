@@ -84,7 +84,7 @@ class VotacionIT extends EntornoVotacion {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(EN_BLANCO)
                 .with(administrador())), 403, "acceso-denegado");
-        error(mockMvc.perform(post("/api/elecciones/OTRA/votos")
+        error(mockMvc.perform(post("/api/v1/elecciones/OTRA/votos")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(EN_BLANCO)
                 .with(ciudadano(ANA))), 404, "eleccion-no-encontrada");

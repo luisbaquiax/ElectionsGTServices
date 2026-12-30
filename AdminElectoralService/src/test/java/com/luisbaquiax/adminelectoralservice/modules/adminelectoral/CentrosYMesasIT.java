@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class CentrosYMesasIT {
 
-    private static final String CENTROS = "/api/elecciones/EG-PRUEBA/centros";
+    private static final String CENTROS = "/api/v1/elecciones/EG-PRUEBA/centros";
     private static final String MESAS = CENTROS + "/C-1/mesas";
 
     @Autowired
@@ -105,7 +105,7 @@ class CentrosYMesasIT {
         error(crearMesa("M-1", 1), 409, "mesa-codigo-repetido");
         error(admin(delete(CENTROS + "/C-9"), ""), 404, "centro-no-encontrado");
         error(admin(delete(MESAS + "/M-9"), ""), 404, "mesa-no-encontrada");
-        error(admin(get("/api/elecciones/X/centros"), ""), 404, "eleccion-no-encontrada");
+        error(admin(get("/api/v1/elecciones/X/centros"), ""), 404, "eleccion-no-encontrada");
     }
 
     @Test

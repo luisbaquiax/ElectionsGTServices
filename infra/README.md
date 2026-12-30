@@ -14,6 +14,50 @@ guarda sus datos en volúmenes propios.
 
 Todos los comandos se ejecutan **desde `ElectionsGTServices/infra`**.
 
+## Resumen de comandos
+
+Desde `ElectionsGTServices/infra`, con `.env` ya preparado (sección 1). Antes de cambiar de sistema, detener el otro.
+
+### Con el código local
+
+Compila lo que hay en el equipo. `IMAGE_TAG=local` evita reemplazar las imágenes `1.0.0` descargadas o publicadas.
+
+```bash
+# Normal
+IMAGE_TAG=local docker compose up -d --build
+
+# Demostración
+IMAGE_TAG=local docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+```
+
+### Con las imágenes de Docker Hub
+
+Usa la versión de `IMAGE_TAG` en `.env` (`1.0.0`) y no compila nada.
+
+```bash
+# Normal
+docker compose pull
+docker compose up -d --no-build
+
+# Demostración
+docker compose -f docker-compose.yml -f docker-compose.demo.yml pull
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --no-build
+```
+
+### Ver, detener y borrar
+
+Son iguales con código local o con imágenes de Docker Hub.
+
+| Acción | Normal | Demostración |
+|---|---|---|
+| Ver el estado | `docker compose ps` | `docker compose -p electionsgt-demo ps` |
+| Ver los logs | `docker compose logs -f <servicio>` | `docker compose -p electionsgt-demo logs -f <servicio>` |
+| Detener, sin borrar datos | `docker compose down` | `docker compose -p electionsgt-demo down` |
+| **Detener y borrar sus datos** | `docker compose down -v` | `docker compose -p electionsgt-demo down -v` |
+
+> **Con el código local, poner `IMAGE_TAG=local` en todos los `up`**, también en los de las secciones siguientes
+> que no lo muestran. Sin él, Compose recrea los contenedores con la versión de `.env`.
+
 ## 1. Preparación (una sola vez)
 
 1. Si no existe `.env`: `cp .env.example .env`, y completar los secretos y `CLIENT_ID` / `CLIENT_SECRET` de RENAP.
@@ -42,7 +86,7 @@ Todos los comandos se ejecutan **desde `ElectionsGTServices/infra`**.
 
 ```bash
 docker compose down                                                             # detiene el normal; no borra datos
-docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+IMAGE_TAG=local docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
 docker compose -p electionsgt-demo ps                                           # esperar "healthy"
 ```
 
@@ -83,7 +127,7 @@ docker compose up -d
 
 ```bash
 docker compose -p electionsgt-demo down         # solo si la demostración está levantada
-docker compose up -d --build
+IMAGE_TAG=local docker compose up -d --build
 docker compose ps                               # los 11 contenedores deben estar "healthy"
 ```
 
@@ -154,7 +198,7 @@ docker compose up -d
   ```
 
 - **Correos enviados:** <http://localhost:8025>. Se pierden al recrear el contenedor; el registro queda en
-  `GET /api/notificaciones`.
+  `GET /api/v1/notificaciones`.
 - **Eureka:** <http://localhost:8081>
 - **RabbitMQ:** <http://localhost:15672>, con `RABBITMQ_USER` y `RABBITMQ_PASSWORD` de `.env`.
 
@@ -165,7 +209,7 @@ docker compose up -d
 | `container name is already in use` al levantar | El otro sistema sigue arriba: hacer su `down` |
 | 401 en medio del recorrido | El token dura una hora (`JWT_EXPIRATION`): repetir el login |
 | El login de `admin` da 401 | Falta `ADMIN_*` en `.env`, o la clave no coincide con la de `http-client.private.env.json` |
-| `/api/clock` da 404 | `RELOJ_CONFIGURABLE` no es `true` |
+| `/api/v1/clock` da 404 | `RELOJ_CONFIGURABLE` no es `true` |
 | 409 `transicion-fuera-de-fecha` o plazo vencido | Un servicio se reinició y perdió su hora simulada: repetir las peticiones del reloj |
 | 409 al votar, cerrar o publicar | Ese recorrido ya se hizo en esta base: empezar de nuevo |
 | 409 al crear la elección en `04` | La base no está vacía: ver "Repetir el recorrido" |

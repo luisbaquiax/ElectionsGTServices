@@ -27,20 +27,20 @@ class ConfiguracionSeguridad {
     };
 
     private static final String[] RUTAS_DE_ACCESO = {
-            "/api/auth/registro",
-            "/api/auth/login"
+            "/api/v1/auth/registro",
+            "/api/v1/auth/login"
     };
 
     private static final String[] CONSULTAS_PUBLICAS = {
-            "/api/departamentos",
-            "/api/departamentos/{codigo}/municipios",
-            "/api/elecciones",
-            "/api/elecciones/{codigo}",
-            "/api/elecciones/{codigo}/partidos",
-            "/api/elecciones/{codigo}/candidaturas",
-            "/api/elecciones/{codigo}/participacion",
-            "/api/elecciones/{codigo}/resultados",
-            "/api/archivos/{id}"
+            "/api/v1/departamentos",
+            "/api/v1/departamentos/{codigo}/municipios",
+            "/api/v1/elecciones",
+            "/api/v1/elecciones/{codigo}",
+            "/api/v1/elecciones/{codigo}/partidos",
+            "/api/v1/elecciones/{codigo}/candidaturas",
+            "/api/v1/elecciones/{codigo}/participacion",
+            "/api/v1/elecciones/{codigo}/resultados",
+            "/api/v1/archivos/{id}"
     };
 
     @Bean

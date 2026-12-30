@@ -5,7 +5,7 @@
 # hacen una pausa de 4 segundos. Si alguna aún se adelanta, repítala.
 
 ### 1. Login del administrador: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{admin}}", "contrasena": "{{claveAdmin}}"}
@@ -17,7 +17,7 @@ Content-Type: application/json
 %}
 
 ### 2. Login del empadronado: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{cuiVotante}}", "contrasena": "{{clave}}"}
@@ -29,7 +29,7 @@ Content-Type: application/json
 %}
 
 ### 3. Login de un ciudadano no empadronado: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{cui}}", "contrasena": "{{clave}}"}
@@ -41,7 +41,7 @@ Content-Type: application/json
 %}
 
 ### 4. Abrir antes de la jornada: 409
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/transiciones
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -55,7 +55,7 @@ Content-Type: application/json
 %}
 
 ### 5. Simular el inicio de la jornada en AdminElectoralService: 200
-PUT {{baseUrl}}/api/clock
+PUT {{baseUrl}}/api/v1/clock
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -67,7 +67,7 @@ Content-Type: application/json
 %}
 
 ### 6. La misma fecha en PadronService: 200
-PUT {{baseUrl}}/api/clock/padron
+PUT {{baseUrl}}/api/v1/clock/padron
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -79,7 +79,7 @@ Content-Type: application/json
 %}
 
 ### 7. La misma fecha en VotingService: 200
-PUT {{baseUrl}}/api/clock/voting
+PUT {{baseUrl}}/api/v1/clock/voting
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -91,7 +91,7 @@ Content-Type: application/json
 %}
 
 ### 8. Votar antes de abrir: 409
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/votos
 Authorization: Bearer {{tokenVotante}}
 Content-Type: application/json
 
@@ -108,7 +108,7 @@ Content-Type: application/json
 %}
 
 ### 9. Abrir la elección: 200
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/transiciones
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -122,7 +122,7 @@ Content-Type: application/json
 %}
 
 ### 10. Empadronarse durante la jornada: 409
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{token}}
 
 > {%
@@ -139,7 +139,7 @@ Authorization: Bearer {{token}}
     const fin = Date.now() + 4000;
     while (Date.now() < fin) {}
 %}
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/votos
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -157,7 +157,7 @@ Content-Type: application/json
 
 ### 12. Consultar mi papeleta: 200
 # Para demostrar que se vota sin PadronService, ejecute antes en infra: docker compose pause padron-service
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/papeleta
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/papeleta
 Authorization: Bearer {{tokenVotante}}
 
 > {%
@@ -167,7 +167,7 @@ Authorization: Bearer {{tokenVotante}}
 %}
 
 ### 13. Votar: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/votos
 Authorization: Bearer {{tokenVotante}}
 Content-Type: application/json
 
@@ -182,7 +182,7 @@ Content-Type: application/json
 %}
 
 ### 14. Votar dos veces: 409
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/votos
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/votos
 Authorization: Bearer {{tokenVotante}}
 Content-Type: application/json
 
@@ -200,7 +200,7 @@ Content-Type: application/json
 
 ### 15. Participación, anónima: 200
 # Reanude PadronService en infra: docker compose unpause padron-service
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/participacion
 
 > {%
     client.test("Responde 200", () =>
@@ -212,7 +212,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}/participacion
 %}
 
 ### 16. Simular el cierre de la jornada en AdminElectoralService: 200
-PUT {{baseUrl}}/api/clock
+PUT {{baseUrl}}/api/v1/clock
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -224,7 +224,7 @@ Content-Type: application/json
 %}
 
 ### 17. La misma fecha en VotingService: 200
-PUT {{baseUrl}}/api/clock/voting
+PUT {{baseUrl}}/api/v1/clock/voting
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -236,7 +236,7 @@ Content-Type: application/json
 %}
 
 ### 18. Cerrar la elección: 200
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/transiciones
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -256,7 +256,7 @@ Content-Type: application/json
     const fin = Date.now() + 4000;
     while (Date.now() < fin) {}
 %}
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/verificacion
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados/verificacion
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -267,7 +267,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 20. Publicar los definitivos antes que los preliminares: 409
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/publicaciones
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados/publicaciones
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -281,7 +281,7 @@ Content-Type: application/json
 %}
 
 ### 21. Publicar los preliminares: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/publicaciones
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados/publicaciones
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -293,7 +293,7 @@ Content-Type: application/json
 %}
 
 ### 22. Publicar los definitivos: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/resultados/publicaciones
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados/publicaciones
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -311,7 +311,7 @@ Content-Type: application/json
     const fin = Date.now() + 4000;
     while (Date.now() < fin) {}
 %}
-GET {{baseUrl}}/api/elecciones/{{eleccion}}
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}
 
 > {%
     client.test("Responde 200", () =>
@@ -321,7 +321,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}
 %}
 
 ### 24. Resultados en JSON: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados?nivel=NACIONAL
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados?nivel=NACIONAL
 Accept: application/json
 
 > {%
@@ -332,7 +332,7 @@ Accept: application/json
 %}
 
 ### 25. Resultados en PDF: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/resultados
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/resultados
 Accept: application/pdf
 
 > {%
@@ -343,7 +343,7 @@ Accept: application/pdf
 %}
 
 ### 26. Volver a la hora real en AdminElectoralService: 200
-POST {{baseUrl}}/api/clock/reset
+POST {{baseUrl}}/api/v1/clock/reset
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -352,7 +352,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 27. Volver a la hora real en PadronService: 200
-POST {{baseUrl}}/api/clock/padron/reset
+POST {{baseUrl}}/api/v1/clock/padron/reset
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -361,7 +361,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 28. Volver a la hora real en VotingService: 200
-POST {{baseUrl}}/api/clock/voting/reset
+POST {{baseUrl}}/api/v1/clock/voting/reset
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -370,7 +370,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 29. Directo a VotingService, sin token: 401
-GET {{urlVoting}}/api/elecciones/{{eleccion}}/papeleta
+GET {{urlVoting}}/api/v1/elecciones/{{eleccion}}/papeleta
 
 > {%
     client.test("Responde 401", () =>
@@ -380,7 +380,7 @@ GET {{urlVoting}}/api/elecciones/{{eleccion}}/papeleta
 %}
 
 ### 30. Directo a VotingService, sin permiso: 403
-GET {{urlVoting}}/api/elecciones/{{eleccion}}/resultados/verificacion
+GET {{urlVoting}}/api/v1/elecciones/{{eleccion}}/resultados/verificacion
 Authorization: Bearer {{tokenVotante}}
 
 > {%

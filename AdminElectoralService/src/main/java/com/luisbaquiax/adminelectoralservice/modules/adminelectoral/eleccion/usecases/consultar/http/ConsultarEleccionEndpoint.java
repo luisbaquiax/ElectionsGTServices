@@ -18,7 +18,7 @@ class ConsultarEleccionEndpoint {
 
     private final ConsultarEleccionUseCase useCase;
 
-    @GetMapping("/api/elecciones/{codigo}")
+    @GetMapping("/api/v1/elecciones/{codigo}")
     @SecurityRequirements
     @Operation(summary = "Consulta una elección y su calendario")
     ConsultarEleccionResponse consultar(@PathVariable("codigo") String codigo) {

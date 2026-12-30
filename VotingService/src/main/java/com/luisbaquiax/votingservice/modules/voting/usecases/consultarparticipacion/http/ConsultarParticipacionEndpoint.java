@@ -21,7 +21,7 @@ class ConsultarParticipacionEndpoint {
 
     private final ConsultarParticipacionUseCase consultarParticipacion;
 
-    @GetMapping("/api/elecciones/{codigo}/participacion")
+    @GetMapping("/api/v1/elecciones/{codigo}/participacion")
     @Operation(summary = "Participación y abstención por ámbito, desde la apertura")
     @SecurityRequirements
     Pagina<ConsultarParticipacionResponse> consultar(

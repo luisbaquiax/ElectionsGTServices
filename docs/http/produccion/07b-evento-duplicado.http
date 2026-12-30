@@ -61,7 +61,7 @@ Content-Type: application/json
     const fin = Date.now() + 4000;
     while (Date.now() < fin) {}
 %}
-GET {{baseUrl}}/api/notificaciones
+GET {{baseUrl}}/api/v1/notificaciones
 Authorization: Bearer {{tokenAdmin}}
 
 > {%

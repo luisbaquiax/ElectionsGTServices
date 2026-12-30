@@ -19,7 +19,7 @@ sequenceDiagram
     participant V as VotingService
     participant N as NotificationService
 
-    C->>P: POST /api/elecciones/{codigo}/empadronamiento
+    C->>P: POST /api/v1/elecciones/{codigo}/empadronamiento
     P->>DB: Tx 1: valida elección y plazo, crea la SAGA INICIADA
     P->>R: existencia, habilitación, edad y municipio
     R-->>P: ciudadano habilitado
@@ -48,7 +48,7 @@ sequenceDiagram
     participant DB as bd_padron
     participant A as AdminElectoralService
 
-    C->>P: POST /api/elecciones/{codigo}/empadronamiento
+    C->>P: POST /api/v1/elecciones/{codigo}/empadronamiento
     Note over P,A: Valida en RENAP y reserva, igual que en el camino exitoso
     A-->>P: mesa y centro asignados
     P-xDB: Tx 3: falla, se revierte completa
@@ -115,9 +115,9 @@ stateDiagram-v2
 
 Una solicitud que no pasa la primera validación, por ejemplo por estar ya empadronado, no crea una SAGA.
 
-**Consulta.** El ciudadano ve sus solicitudes en `GET /api/elecciones/{codigo}/empadronamiento/solicitudes`. El
+**Consulta.** El ciudadano ve sus solicitudes en `GET /api/v1/elecciones/{codigo}/empadronamiento/solicitudes`. El
 administrador ve todas las ejecuciones, con sus pasos y el motivo del fallo, en
-`GET /api/elecciones/{codigo}/empadronamiento/ejecuciones`.
+`GET /api/v1/elecciones/{codigo}/empadronamiento/ejecuciones`.
 
 ## Si `PadronService` se detiene a la mitad
 
@@ -149,9 +149,9 @@ Entre la reserva y la confirmación hay un lugar ocupado **sin** empadronamiento
 
 **En los reportes:**
 
-- `GET /api/elecciones/{codigo}/ocupacion` lee los lugares ocupados del monolito, así que **incluye** los reservados
+- `GET /api/v1/elecciones/{codigo}/ocupacion` lee los lugares ocupados del monolito, así que **incluye** los reservados
   sin confirmar. Durante la ventana puede mostrar más ocupación que empadronados tiene el padrón.
-- `GET /api/elecciones/{codigo}/padron` solo muestra empadronamientos confirmados.
+- `GET /api/v1/elecciones/{codigo}/padron` solo muestra empadronamientos confirmados.
 - La diferencia es temporal y siempre hacia el lado seguro: un lugar puede verse ocupado de más, nunca libre de más,
   así que la capacidad no se excede.
 - Para explicar una diferencia, el administrador consulta las ejecuciones con `?estado=INICIADA` o

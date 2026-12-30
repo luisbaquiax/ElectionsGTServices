@@ -21,7 +21,7 @@ class DescargarDocumentoPartidoEndpoint {
 
     private final DescargarDocumentoPartidoUseCase useCase;
 
-    @GetMapping("/api/partidos/{id}/documento")
+    @GetMapping("/api/v1/partidos/{id}/documento")
     @Operation(summary = "Descarga la documentación del partido")
     ResponseEntity<byte[]> descargar(
             @PathVariable("id") long id,

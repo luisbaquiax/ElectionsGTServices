@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Reloj de este servicio; el de AdminElectoralService está en {@code /api/clock}.
+ * Reloj de este servicio; el de AdminElectoralService está en {@code /api/v1/clock}.
  * Solo existe con {@code app.reloj.configurable=true}; apagado, la ruta responde 404.
  */
 @RestController
-@RequestMapping("/api/clock/voting")
+@RequestMapping("/api/v1/clock/voting")
 @ConditionalOnBooleanProperty("app.reloj.configurable")
 @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
 @RequiredArgsConstructor

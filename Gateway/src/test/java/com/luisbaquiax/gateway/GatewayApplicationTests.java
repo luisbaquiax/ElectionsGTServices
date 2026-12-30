@@ -33,7 +33,7 @@ class GatewayApplicationTests {
 
     @Test
     void sinTokenResponde401ConProblemDetails() throws Exception {
-        mvc.perform(get("/api/notificaciones"))
+        mvc.perform(get("/api/v1/notificaciones"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.codigo").value("no-autenticado"));
@@ -41,13 +41,13 @@ class GatewayApplicationTests {
 
     @Test
     void conUnTokenInvalidoResponde401() throws Exception {
-        mvc.perform(get("/api/notificaciones").header("Authorization", "Bearer no.es.valido"))
+        mvc.perform(get("/api/v1/notificaciones").header("Authorization", "Bearer no.es.valido"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void sinInstanciasDelServicioResponde503ConProblemDetails() throws Exception {
-        mvc.perform(get("/api/elecciones"))
+        mvc.perform(get("/api/v1/elecciones"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.codigo").value("servicio-no-disponible"));
@@ -55,7 +55,7 @@ class GatewayApplicationTests {
 
     @Test
     void unaRutaInexistenteOInternaResponde404ConProblemDetails() throws Exception {
-        for (String ruta : List.of("/api/ruta-protegida", "/internal/reservas/1"))
+        for (String ruta : List.of("/api/v1/ruta-protegida", "/internal/reservas/1"))
             mvc.perform(get(ruta).with(jwt()))
                     .andExpect(status().isNotFound())
                     .andExpect(content()

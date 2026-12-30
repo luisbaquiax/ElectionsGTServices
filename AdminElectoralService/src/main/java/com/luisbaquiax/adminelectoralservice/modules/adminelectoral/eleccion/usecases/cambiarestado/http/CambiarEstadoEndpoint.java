@@ -19,7 +19,7 @@ class CambiarEstadoEndpoint {
 
     private final CambiarEstadoUseCase useCase;
 
-    @PostMapping("/api/elecciones/{codigo}/transiciones")
+    @PostMapping("/api/v1/elecciones/{codigo}/transiciones")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Pasa la elección a PROGRAMADA, ABIERTA o CERRADA")
     CambiarEstadoResponse cambiar(

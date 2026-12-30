@@ -30,8 +30,7 @@ consumidores deben tolerar repeticiones.
 - **Consumir:** se inserta el id del evento en `processed_event` en la misma transacción que su efecto. Un
   evento repetido no hace nada.
 - **Fallos:** el consumidor reintenta con espera creciente. Si no lo logra, el mensaje va a una cola de fallidos.
-- **Librería:** `EventsElectionsGt` contiene solo la parte técnica y se distribuye con JitPack. Adapta la que el
-  estudiante hizo para TransportesGT.
+- **Librería:** `EventsElectionsGt` contiene solo la parte técnica y se distribuye con JitPack.
 - **Contratos en cada servicio:** el productor y el consumidor declaran su propio record. El consumidor solo
   incluye los campos que usa.
 - **SQL directo en la librería:** usa `JdbcClient` porque necesita `FOR UPDATE SKIP LOCKED` y

@@ -21,7 +21,7 @@ class DescargarArchivoEndpoint {
     private final DescargarArchivoUseCase useCase;
 
     /** Spring Security agrega {@code X-Content-Type-Options: nosniff} a toda respuesta. */
-    @GetMapping("/api/archivos/{id}")
+    @GetMapping("/api/v1/archivos/{id}")
     @SecurityRequirements
     @Operation(summary = "Descarga una imagen pública")
     ResponseEntity<byte[]> descargar(@PathVariable("id") long id) {

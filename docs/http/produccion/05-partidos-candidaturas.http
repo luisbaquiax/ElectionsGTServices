@@ -3,7 +3,7 @@
 # El revisor se configura con REVISOR1_* en infra/.env.
 
 ### 1. Login del revisor: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{revisor}}", "contrasena": "{{claveRevisor}}"}
@@ -15,7 +15,7 @@ Content-Type: application/json
 %}
 
 ### 2. Inscribir partido: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/partidos
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/partidos
 Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=limite
 
@@ -48,7 +48,7 @@ Content-Disposition: form-data; name="documentacion"; filename="documento.pdf"
 %}
 
 ### 3. Observar partido: 200
-POST {{baseUrl}}/api/partidos/{{partidoId}}/revisiones
+POST {{baseUrl}}/api/v1/partidos/{{partidoId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
@@ -60,7 +60,7 @@ Content-Type: application/json
 %}
 
 ### 4. Corregir y reenviar; la documentación se conserva: 200
-PUT {{baseUrl}}/api/partidos/{{partidoId}}
+PUT {{baseUrl}}/api/v1/partidos/{{partidoId}}
 Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=limite
 
@@ -92,7 +92,7 @@ Content-Disposition: form-data; name="logotipo"; filename="logo.png"
 %}
 
 ### 5. Aprobar partido: 200
-POST {{baseUrl}}/api/partidos/{{partidoId}}/revisiones
+POST {{baseUrl}}/api/v1/partidos/{{partidoId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
@@ -104,7 +104,7 @@ Content-Type: application/json
 %}
 
 ### 6. Aprobar dos veces: 409
-POST {{baseUrl}}/api/partidos/{{partidoId}}/revisiones
+POST {{baseUrl}}/api/v1/partidos/{{partidoId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
@@ -118,7 +118,7 @@ Content-Type: application/json
 %}
 
 ### 7. Partido con su historial: 200
-GET {{baseUrl}}/api/partidos/{{partidoId}}
+GET {{baseUrl}}/api/v1/partidos/{{partidoId}}
 Authorization: Bearer {{token}}
 
 > {%
@@ -127,7 +127,7 @@ Authorization: Bearer {{token}}
 %}
 
 ### 8. Documentación sin token: 401
-GET {{baseUrl}}/api/partidos/{{partidoId}}/documento
+GET {{baseUrl}}/api/v1/partidos/{{partidoId}}/documento
 
 > {%
     client.test("Responde 401", () =>
@@ -137,7 +137,7 @@ GET {{baseUrl}}/api/partidos/{{partidoId}}/documento
 %}
 
 ### 9. Partidos aprobados, anónimo: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/partidos
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/partidos
 
 > {%
     client.test("Responde 200", () =>
@@ -145,7 +145,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}/partidos
 %}
 
 ### 10. Inscribir candidatura: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/candidaturas
 Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=limite
 
@@ -178,7 +178,7 @@ Content-Disposition: form-data; name="documento"; filename="documento.pdf"
 %}
 
 ### 11. Alcaldía sin municipio: 400
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/candidaturas
 Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=limite
 
@@ -208,7 +208,7 @@ Content-Disposition: form-data; name="documento"; filename="documento.pdf"
 %}
 
 ### 12. Aprobar candidatura: 200
-POST {{baseUrl}}/api/candidaturas/{{candidaturaId}}/revisiones
+POST {{baseUrl}}/api/v1/candidaturas/{{candidaturaId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
@@ -220,7 +220,7 @@ Content-Type: application/json
 %}
 
 ### 13. Candidaturas aprobadas, anónimo: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas?cargo=ALCALDIA&municipio=0101
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/candidaturas?cargo=ALCALDIA&municipio=0101
 
 > {%
     client.test("Responde 200", () =>
@@ -228,7 +228,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas?cargo=ALCALDIA&municipi
 %}
 
 ### 14. Mis solicitudes: 200
-GET {{baseUrl}}/api/solicitudes/candidaturas
+GET {{baseUrl}}/api/v1/solicitudes/candidaturas
 Authorization: Bearer {{token}}
 
 > {%
@@ -237,7 +237,7 @@ Authorization: Bearer {{token}}
 %}
 
 ### 15. Partidos aprobados, anónimo: 200, guarda la ruta pública del logotipo
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/partidos
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/partidos
 
 > {%
     client.test("Responde 200", () =>
@@ -258,7 +258,7 @@ GET {{baseUrl}}{{logotipoPublico}}
 >>! ../descargas/produccion-partido-logotipo.png
 
 ### 17. Documentación del partido, representante: 200
-GET {{baseUrl}}/api/partidos/{{partidoId}}/documento
+GET {{baseUrl}}/api/v1/partidos/{{partidoId}}/documento
 Authorization: Bearer {{token}}
 
 > {%
@@ -271,7 +271,7 @@ Authorization: Bearer {{token}}
 >>! ../descargas/produccion-partido-documentacion.pdf
 
 ### 18. Documentación del partido, revisor: 200
-GET {{baseUrl}}/api/partidos/{{partidoId}}/documento
+GET {{baseUrl}}/api/v1/partidos/{{partidoId}}/documento
 Authorization: Bearer {{tokenRevisor}}
 
 > {%
@@ -280,7 +280,7 @@ Authorization: Bearer {{tokenRevisor}}
 %}
 
 ### 19. Fotografía de la candidatura, representante: 200
-GET {{baseUrl}}/api/candidaturas/{{candidaturaId}}/fotografia
+GET {{baseUrl}}/api/v1/candidaturas/{{candidaturaId}}/fotografia
 Authorization: Bearer {{token}}
 
 > {%
@@ -293,7 +293,7 @@ Authorization: Bearer {{token}}
 >>! ../descargas/produccion-candidatura-fotografia.png
 
 ### 20. Documento legal de la candidatura, sin token: 401
-GET {{baseUrl}}/api/candidaturas/{{candidaturaId}}/documento
+GET {{baseUrl}}/api/v1/candidaturas/{{candidaturaId}}/documento
 
 > {%
     client.test("Responde 401", () =>
@@ -301,7 +301,7 @@ GET {{baseUrl}}/api/candidaturas/{{candidaturaId}}/documento
 %}
 
 ### 21. Documento legal de la candidatura, representante: 200
-GET {{baseUrl}}/api/candidaturas/{{candidaturaId}}/documento
+GET {{baseUrl}}/api/v1/candidaturas/{{candidaturaId}}/documento
 Authorization: Bearer {{token}}
 
 > {%
@@ -314,7 +314,7 @@ Authorization: Bearer {{token}}
 >>! ../descargas/produccion-candidatura-documento.pdf
 
 ### 22. Archivo inexistente por la ruta pública: 404
-GET {{baseUrl}}/api/archivos/999999
+GET {{baseUrl}}/api/v1/archivos/999999
 
 > {%
     client.test("Responde 404", () =>
@@ -324,7 +324,7 @@ GET {{baseUrl}}/api/archivos/999999
 %}
 
 ### 23. Solicitudes de partidos, revisor: 200
-GET {{baseUrl}}/api/solicitudes/partidos
+GET {{baseUrl}}/api/v1/solicitudes/partidos
 Authorization: Bearer {{tokenRevisor}}
 
 > {%
@@ -333,7 +333,7 @@ Authorization: Bearer {{tokenRevisor}}
 %}
 
 ### 24. Logotipo del partido, representante: 200
-GET {{baseUrl}}/api/partidos/{{partidoId}}/logotipo
+GET {{baseUrl}}/api/v1/partidos/{{partidoId}}/logotipo
 Authorization: Bearer {{token}}
 
 > {%
@@ -348,7 +348,7 @@ Authorization: Bearer {{token}}
 # rechazada, no la bloquea. Cada revisión envía un correo al representante.
 
 ### 25. Inscribir una segunda candidatura: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/candidaturas
 Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=limite
 
@@ -377,7 +377,7 @@ Content-Disposition: form-data; name="documento"; filename="documento.pdf"
 %}
 
 ### 26. Observar la candidatura: 200
-POST {{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}/revisiones
+POST {{baseUrl}}/api/v1/candidaturas/{{candidaturaRechazadaId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
@@ -391,7 +391,7 @@ Content-Type: application/json
 %}
 
 ### 27. Corregir y reenviar la candidatura: 200
-PUT {{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}
+PUT {{baseUrl}}/api/v1/candidaturas/{{candidaturaRechazadaId}}
 Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=limite
 
@@ -421,7 +421,7 @@ Content-Disposition: form-data; name="fotografia"; filename="foto.png"
 %}
 
 ### 28. Rechazar sin motivo: 400
-POST {{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}/revisiones
+POST {{baseUrl}}/api/v1/candidaturas/{{candidaturaRechazadaId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
@@ -435,7 +435,7 @@ Content-Type: application/json
 %}
 
 ### 29. Rechazar la candidatura: 200
-POST {{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}/revisiones
+POST {{baseUrl}}/api/v1/candidaturas/{{candidaturaRechazadaId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
@@ -449,7 +449,7 @@ Content-Type: application/json
 %}
 
 ### 30. Aprobar una candidatura rechazada: 409
-POST {{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}/revisiones
+POST {{baseUrl}}/api/v1/candidaturas/{{candidaturaRechazadaId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
@@ -463,7 +463,7 @@ Content-Type: application/json
 %}
 
 ### 31. Candidatura con su historial: 200
-GET {{baseUrl}}/api/candidaturas/{{candidaturaRechazadaId}}
+GET {{baseUrl}}/api/v1/candidaturas/{{candidaturaRechazadaId}}
 Authorization: Bearer {{token}}
 
 > {%
@@ -477,7 +477,7 @@ Authorization: Bearer {{token}}
 # registra otro ciudadano. El correo de rechazo llega a {{correo}}.
 
 ### 32. Registrar al segundo representante: 201
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 {"cui": "8463292631904", "correo": "{{correo}}", "contrasena": "{{clave}}"}
@@ -488,7 +488,7 @@ Content-Type: application/json
 %}
 
 ### 33. Login del segundo representante: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "8463292631904", "contrasena": "{{clave}}"}
@@ -500,7 +500,7 @@ Content-Type: application/json
 %}
 
 ### 34. Inscribir su partido: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/partidos
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/partidos
 Authorization: Bearer {{tokenRepresentante2}}
 Content-Type: multipart/form-data; boundary=limite
 
@@ -533,7 +533,7 @@ Content-Disposition: form-data; name="documentacion"; filename="documento.pdf"
 %}
 
 ### 35. Rechazar el partido: 200
-POST {{baseUrl}}/api/partidos/{{partidoRechazadoId}}/revisiones
+POST {{baseUrl}}/api/v1/partidos/{{partidoRechazadoId}}/revisiones
 Authorization: Bearer {{tokenRevisor}}
 Content-Type: application/json
 
@@ -547,7 +547,7 @@ Content-Type: application/json
 %}
 
 ### 36. Corregir un partido rechazado: 409
-PUT {{baseUrl}}/api/partidos/{{partidoRechazadoId}}
+PUT {{baseUrl}}/api/v1/partidos/{{partidoRechazadoId}}
 Authorization: Bearer {{tokenRepresentante2}}
 Content-Type: multipart/form-data; boundary=limite
 
@@ -577,7 +577,7 @@ Content-Disposition: form-data; name="version"
 %}
 
 ### 37. Mis partidos, segundo representante: 200
-GET {{baseUrl}}/api/solicitudes/partidos
+GET {{baseUrl}}/api/v1/solicitudes/partidos
 Authorization: Bearer {{tokenRepresentante2}}
 
 > {%

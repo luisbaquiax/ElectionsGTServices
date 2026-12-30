@@ -1,10 +1,10 @@
 # Cliente HTTP de IntelliJ, ambiente "dev". Requiere RELOJ_CONFIGURABLE=true en infra/.env.
-# Cada servicio tiene su propio reloj: /api/clock cambia el de AdminElectoralService y
-# /api/clock/padron y /api/clock/voting, los de PadronService y VotingService. Al reiniciar un servicio,
+# Cada servicio tiene su propio reloj: /api/v1/clock cambia el de AdminElectoralService y
+# /api/v1/clock/padron y /api/v1/clock/voting, los de PadronService y VotingService. Al reiniciar un servicio,
 # su reloj vuelve a la hora real.
 
 ### 1. Login del administrador: 200, guarda el token
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{admin}}", "contrasena": "{{claveAdmin}}"}
@@ -16,7 +16,7 @@ Content-Type: application/json
 %}
 
 ### 2. Simular una fecha, en hora de Guatemala: 200
-PUT {{baseUrl}}/api/clock
+PUT {{baseUrl}}/api/v1/clock
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -28,7 +28,7 @@ Content-Type: application/json
 %}
 
 ### 3. Consultar el reloj: 200
-GET {{baseUrl}}/api/clock
+GET {{baseUrl}}/api/v1/clock
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -37,7 +37,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 4. Volver a la hora real: 200
-POST {{baseUrl}}/api/clock/reset
+POST {{baseUrl}}/api/v1/clock/reset
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -46,7 +46,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 5. Consultar el reloj de PadronService: 200
-GET {{baseUrl}}/api/clock/padron
+GET {{baseUrl}}/api/v1/clock/padron
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -55,7 +55,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 6. Consultar el reloj de VotingService: 200
-GET {{baseUrl}}/api/clock/voting
+GET {{baseUrl}}/api/v1/clock/voting
 Authorization: Bearer {{tokenAdmin}}
 
 > {%

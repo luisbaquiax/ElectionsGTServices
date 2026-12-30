@@ -187,7 +187,7 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       MINIO_BUCKET: ${MINIO_BUCKET:-elections-gt}
-      # Solo para pruebas y la calificación: permite simular la fecha en /api/clock
+      # Solo para pruebas y la calificación: permite simular la fecha en /api/v1/clock
       RELOJ_CONFIGURABLE: ${RELOJ_CONFIGURABLE:-false}
     ports:
       - "8083:8083"
@@ -210,7 +210,7 @@ services:
     environment:
       <<: [*service-environment, *renap-environment, *resilience-environment]
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_padron
-      # Solo para pruebas y la calificación: permite simular la fecha en /api/clock/padron
+      # Solo para pruebas y la calificación: permite simular la fecha en /api/v1/clock/padron
       RELOJ_CONFIGURABLE: ${RELOJ_CONFIGURABLE:-false}
       # "demo" hace fallar el padrón de los CUI indicados, para mostrar la compensación de la SAGA
       SPRING_PROFILES_ACTIVE: ${PADRON_PERFIL:-}
@@ -234,7 +234,7 @@ services:
     environment:
       <<: *service-environment
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_voting
-      # Solo para pruebas y la calificación: permite simular la fecha en /api/clock/voting
+      # Solo para pruebas y la calificación: permite simular la fecha en /api/v1/clock/voting
       RELOJ_CONFIGURABLE: ${RELOJ_CONFIGURABLE:-false}
     ports:
       - "8085:8085"

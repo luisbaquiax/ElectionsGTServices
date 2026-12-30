@@ -23,7 +23,7 @@ class ConfiguracionOpenApi {
                 .info(new Info()
                         .title("ElectionsGT: Usuarios")
                         .version("v1")
-                        .description("Inicie sesión en POST /api/auth/login y use el token "
+                        .description("Inicie sesión en POST /api/v1/auth/login y use el token "
                                 + "con el botón Authorize."))
                 .components(new Components().addSecuritySchemes(ESQUEMA_JWT, esquema))
                 .addSecurityItem(new SecurityRequirement().addList(ESQUEMA_JWT));

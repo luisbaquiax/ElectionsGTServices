@@ -23,7 +23,7 @@ class EmpadronarEndpoint {
 
     private final EmpadronarUseCase useCase;
 
-    @PostMapping("/api/elecciones/{codigo}/empadronamiento")
+    @PostMapping("/api/v1/elecciones/{codigo}/empadronamiento")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('CIUDADANO')")
     @Operation(summary = "Empadrona al ciudadano autenticado y le asigna una mesa")

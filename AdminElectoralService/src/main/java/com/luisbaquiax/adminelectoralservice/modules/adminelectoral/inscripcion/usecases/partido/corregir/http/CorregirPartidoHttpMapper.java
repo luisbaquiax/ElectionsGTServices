@@ -28,7 +28,7 @@ final class CorregirPartidoHttpMapper {
     }
 
     static CorregirPartidoResponse aResponse(CorregirPartidoResult result) {
-        String ruta = "/api/partidos/" + result.id();
+        String ruta = "/api/v1/partidos/" + result.id();
         return new CorregirPartidoResponse(
                 result.id(),
                 result.eleccion(),

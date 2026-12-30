@@ -23,7 +23,7 @@ class EmitirVotoEndpoint {
 
     private final EmitirVotoUseCase emitirVoto;
 
-    @PostMapping("/api/elecciones/{codigo}/votos")
+    @PostMapping("/api/v1/elecciones/{codigo}/votos")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('CIUDADANO')")
     @Operation(summary = "Emite la papeleta del ciudadano autenticado, una sola vez")

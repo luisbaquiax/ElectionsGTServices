@@ -20,7 +20,7 @@ class ReintentarNotificacionEndpoint {
 
     private final ReintentarNotificacionUseCase useCase;
 
-    @PostMapping("/api/notificaciones/{id}/reintentos")
+    @PostMapping("/api/v1/notificaciones/{id}/reintentos")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Vuelve a enviar una notificación FALLIDA")

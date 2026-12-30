@@ -119,18 +119,18 @@ Las alternativas descartadas, y por qué `Users` emite los tokens en vez del mon
 
 ## Rutas del Gateway
 
-Se evalúan en este orden. Las dos rutas de `/api/elecciones/**` más específicas van antes que la del monolito.
+Se evalúan en este orden. Las dos rutas de `/api/v1/elecciones/**` más específicas van antes que la del monolito.
 
 | Destino | Rutas |
 |---|---|
-| `users-service` | `/api/auth/**` |
-| `padron-service` | `/api/elecciones/{codigo}/empadronamiento/**`, `/api/elecciones/{codigo}/padron/**` |
-| `voting-service` | `/api/elecciones/{codigo}/papeleta`, `/votos`, `/participacion` y `/resultados/**` |
-| `notification-service` | `/api/notificaciones/**` |
-| `admin-electoral-service` | `/api/elecciones/**`, `/api/partidos/**`, `/api/candidaturas/**`, `/api/solicitudes/**`, `/api/archivos/**`, `/api/departamentos/**` |
+| `users-service` | `/api/v1/auth/**` |
+| `padron-service` | `/api/v1/elecciones/{codigo}/empadronamiento/**`, `/api/v1/elecciones/{codigo}/padron/**` |
+| `voting-service` | `/api/v1/elecciones/{codigo}/papeleta`, `/votos`, `/participacion` y `/resultados/**` |
+| `notification-service` | `/api/v1/notificaciones/**` |
+| `admin-electoral-service` | `/api/v1/elecciones/**`, `/api/v1/partidos/**`, `/api/v1/candidaturas/**`, `/api/v1/solicitudes/**`, `/api/v1/archivos/**`, `/api/v1/departamentos/**` |
 
 `/internal/**` no tiene ruta: desde el Gateway responde 404. Con `RELOJ_CONFIGURABLE=true` existen además
-`/api/clock`, `/api/clock/padron` y `/api/clock/voting`, que simulan la fecha en pruebas.
+`/api/v1/clock`, `/api/v1/clock/padron` y `/api/v1/clock/voting`, que simulan la fecha en pruebas.
 
 ## Organización del código
 

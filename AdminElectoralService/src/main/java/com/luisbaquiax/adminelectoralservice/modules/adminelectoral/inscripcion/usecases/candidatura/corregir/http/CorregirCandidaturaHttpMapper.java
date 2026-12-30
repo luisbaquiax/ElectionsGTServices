@@ -32,7 +32,7 @@ final class CorregirCandidaturaHttpMapper {
     }
 
     static CorregirCandidaturaResponse aResponse(CorregirCandidaturaResult result) {
-        String ruta = "/api/candidaturas/" + result.id();
+        String ruta = "/api/v1/candidaturas/" + result.id();
         return new CorregirCandidaturaResponse(
                 result.id(),
                 result.eleccion(),

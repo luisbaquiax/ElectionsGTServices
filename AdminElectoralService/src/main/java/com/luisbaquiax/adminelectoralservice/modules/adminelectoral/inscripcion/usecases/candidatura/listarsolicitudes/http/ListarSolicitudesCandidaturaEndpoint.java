@@ -21,7 +21,7 @@ class ListarSolicitudesCandidaturaEndpoint {
 
     private final ListarSolicitudesCandidaturaUseCase useCase;
 
-    @GetMapping("/api/solicitudes/candidaturas")
+    @GetMapping("/api/v1/solicitudes/candidaturas")
     @Operation(summary = "Lista candidaturas en cualquier estado; un ciudadano recibe las suyas")
     Pagina<ListarSolicitudesCandidaturaResponse> listar(
             @Valid @ParameterObject ListarSolicitudesCandidaturaRequest request,

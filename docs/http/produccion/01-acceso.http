@@ -2,7 +2,7 @@
 # Los CUI son ficticios y pertenecen al RENAP simulado.
 
 ### 1. Registro correcto: 201
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 { "cui": "{{cui}}", "correo": "{{correo}}", "contrasena": "{{clave}}" }
@@ -13,7 +13,7 @@ Content-Type: application/json
 %}
 
 ### 2. CUI ya registrado: 409
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 { "cui": "{{cui}}", "correo": "{{correo}}", "contrasena": "{{clave}}" }
@@ -26,7 +26,7 @@ Content-Type: application/json
 %}
 
 ### 3. Campos inválidos: 400
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 { "cui": "123", "correo": "no-es-correo", "contrasena": "corta" }
@@ -39,7 +39,7 @@ Content-Type: application/json
 %}
 
 ### 4. Ciudadano inhabilitado: 422
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 { "cui": "{{cuiInhabilitado}}", "correo": "{{correo}}", "contrasena": "{{clave}}" }
@@ -52,7 +52,7 @@ Content-Type: application/json
 %}
 
 ### 5. CUI inexistente: 422
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 { "cui": "1111111111111", "correo": "{{correo}}", "contrasena": "{{clave}}" }
@@ -65,7 +65,7 @@ Content-Type: application/json
 %}
 
 ### 6. RENAP no disponible (CUI reservado): 503
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 { "cui": "9999999990001", "correo": "{{correo}}", "contrasena": "{{clave}}" }
@@ -78,7 +78,7 @@ Content-Type: application/json
 %}
 
 ### 7. RENAP demora 30 s (CUI reservado): 504 al cumplirse RENAP_TIEMPO_TOTAL
-POST {{baseUrl}}/api/auth/registro
+POST {{baseUrl}}/api/v1/auth/registro
 Content-Type: application/json
 
 { "cui": "9999999990003", "correo": "{{correo}}", "contrasena": "{{clave}}" }
@@ -91,7 +91,7 @@ Content-Type: application/json
 %}
 
 ### 8. Login correcto: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 { "username": "{{cui}}", "contrasena": "{{clave}}" }
@@ -103,7 +103,7 @@ Content-Type: application/json
 %}
 
 ### 9. Credenciales incorrectas: 401
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 { "username": "{{cui}}", "contrasena": "incorrecta" }
@@ -116,7 +116,7 @@ Content-Type: application/json
 %}
 
 ### 10. Ruta protegida sin token: 401
-GET {{baseUrl}}/api/ruta-protegida
+GET {{baseUrl}}/api/v1/ruta-protegida
 
 > {%
     client.test("Responde 401", () =>
@@ -126,7 +126,7 @@ GET {{baseUrl}}/api/ruta-protegida
 %}
 
 ### 11. La misma ruta con token: 404, porque la identidad ya es válida
-GET {{baseUrl}}/api/ruta-protegida
+GET {{baseUrl}}/api/v1/ruta-protegida
 Authorization: Bearer {{token}}
 
 > {%

@@ -18,7 +18,7 @@ Los diagramas están en Mermaid dentro de cada documento, y como imagen en [diag
 
 Para levantar el sistema y ejecutar las peticiones: [infra/README.md](../../infra/README.md).
 
-## Dónde está cada elemento que pide la entrega
+## Elemento de entrega
 
 | Elemento | Ubicación |
 |---|---|

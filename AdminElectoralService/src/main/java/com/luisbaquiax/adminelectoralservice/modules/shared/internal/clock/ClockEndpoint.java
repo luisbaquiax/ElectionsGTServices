@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Solo existe con {@code app.reloj.configurable=true}; apagado, la ruta responde 404. */
 @RestController
-@RequestMapping("/api/clock")
+@RequestMapping("/api/v1/clock")
 @ConditionalOnBooleanProperty("app.reloj.configurable")
 @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
 @RequiredArgsConstructor

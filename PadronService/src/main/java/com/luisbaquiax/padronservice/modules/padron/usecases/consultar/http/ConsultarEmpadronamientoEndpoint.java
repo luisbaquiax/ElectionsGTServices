@@ -21,7 +21,7 @@ class ConsultarEmpadronamientoEndpoint {
 
     private final ConsultarEmpadronamientoUseCase useCase;
 
-    @GetMapping("/api/elecciones/{codigo}/empadronamiento")
+    @GetMapping("/api/v1/elecciones/{codigo}/empadronamiento")
     @PreAuthorize("hasRole('CIUDADANO')")
     @Operation(summary = "Consulta el centro y la mesa asignados al ciudadano autenticado")
     ConsultarEmpadronamientoResponse consultar(

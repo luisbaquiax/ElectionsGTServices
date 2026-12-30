@@ -19,7 +19,7 @@ class ListarNotificacionesEndpoint {
 
     private final ListarNotificacionesUseCase useCase;
 
-    @GetMapping("/api/notificaciones")
+    @GetMapping("/api/v1/notificaciones")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Lista las notificaciones y el estado de su envío")
     Pagina<ListarNotificacionesResponse> listar(

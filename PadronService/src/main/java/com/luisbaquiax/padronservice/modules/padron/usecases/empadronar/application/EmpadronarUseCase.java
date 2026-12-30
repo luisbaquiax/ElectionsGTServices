@@ -99,8 +99,10 @@ public class EmpadronarUseCase {
     }
 
     private void compensarReservaIncierta(UUID sagaId, RuntimeException original) {
-        compensar(sagaId, original, () -> transaccion.marcarReservaIncierta(
-                sagaId, Fallos.desde(original)));
+        compensar(
+                sagaId,
+                original,
+                () -> transaccion.marcarReservaIncierta(sagaId, Fallos.desde(original)));
     }
 
     /**

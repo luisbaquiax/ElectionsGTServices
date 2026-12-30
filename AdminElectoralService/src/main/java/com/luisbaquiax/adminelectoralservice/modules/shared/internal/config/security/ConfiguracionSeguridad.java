@@ -37,13 +37,13 @@ class ConfiguracionSeguridad {
     };
 
     private static final String[] CONSULTAS_PUBLICAS = {
-            "/api/departamentos",
-            "/api/departamentos/{codigo}/municipios",
-            "/api/elecciones",
-            "/api/elecciones/{codigo}",
-            "/api/elecciones/{codigo}/partidos",
-            "/api/elecciones/{codigo}/candidaturas",
-            "/api/archivos/{id}"
+            "/api/v1/departamentos",
+            "/api/v1/departamentos/{codigo}/municipios",
+            "/api/v1/elecciones",
+            "/api/v1/elecciones/{codigo}",
+            "/api/v1/elecciones/{codigo}/partidos",
+            "/api/v1/elecciones/{codigo}/candidaturas",
+            "/api/v1/archivos/{id}"
     };
 
     @Bean

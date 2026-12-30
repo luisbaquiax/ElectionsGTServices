@@ -20,7 +20,7 @@ class ListarEleccionesEndpoint {
 
     private final ListarEleccionesUseCase useCase;
 
-    @GetMapping("/api/elecciones")
+    @GetMapping("/api/v1/elecciones")
     @SecurityRequirements
     @Operation(summary = "Lista las elecciones, de la más reciente a la más antigua")
     Pagina<ListarEleccionesResponse> listar(@Valid @ParameterObject SolicitudPagina pagina) {

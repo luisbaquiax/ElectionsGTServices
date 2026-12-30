@@ -119,7 +119,7 @@ class DatosDemostracionIT {
 
     @Test
     void lasCandidaturasAprobadasSeConsultanConSuNombre() throws Exception {
-        mockMvc.perform(get("/api/elecciones/EG-2027/candidaturas?cargo=PRESIDENCIA"))
+        mockMvc.perform(get("/api/v1/elecciones/EG-2027/candidaturas?cargo=PRESIDENCIA"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(3))
                 .andExpect(jsonPath("$.contenido[0].nombre").isNotEmpty())

@@ -19,7 +19,7 @@ class EliminarCentroEndpoint {
 
     private final EliminarCentroUseCase useCase;
 
-    @DeleteMapping("/api/elecciones/{codigo}/centros/{centro}")
+    @DeleteMapping("/api/v1/elecciones/{codigo}/centros/{centro}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Elimina un centro y sus mesas en CONFIGURACION")

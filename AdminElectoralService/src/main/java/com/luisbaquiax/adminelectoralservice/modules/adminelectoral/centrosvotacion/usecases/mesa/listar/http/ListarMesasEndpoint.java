@@ -21,7 +21,7 @@ class ListarMesasEndpoint {
 
     private final ListarMesasUseCase useCase;
 
-    @GetMapping("/api/elecciones/{codigo}/centros/{centro}/mesas")
+    @GetMapping("/api/v1/elecciones/{codigo}/centros/{centro}/mesas")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Lista las mesas de un centro con sus lugares disponibles")
     Pagina<ListarMesasResponse> listar(

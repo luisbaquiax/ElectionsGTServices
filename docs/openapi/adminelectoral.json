@@ -82,7 +82,7 @@
         }
       }
     },
-    "/api/partidos/{id}": {
+    "/api/v1/partidos/{id}": {
       "get": {
         "tags": [
           "Partidos"
@@ -153,7 +153,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}": {
+    "/api/v1/elecciones/{codigo}": {
       "get": {
         "tags": [
           "Elecciones"
@@ -224,7 +224,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/centros/{centro}": {
+    "/api/v1/elecciones/{codigo}/centros/{centro}": {
       "put": {
         "tags": [
           "Centros de votación"
@@ -303,7 +303,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/centros/{centro}/mesas/{mesa}": {
+    "/api/v1/elecciones/{codigo}/centros/{centro}/mesas/{mesa}": {
       "put": {
         "tags": [
           "Mesas"
@@ -398,7 +398,7 @@
         }
       }
     },
-    "/api/clock": {
+    "/api/v1/clock": {
       "get": {
         "tags": [
           "Reloj de pruebas"
@@ -448,7 +448,7 @@
         }
       }
     },
-    "/api/candidaturas/{id}": {
+    "/api/v1/candidaturas/{id}": {
       "get": {
         "tags": [
           "Candidaturas"
@@ -519,7 +519,7 @@
         }
       }
     },
-    "/api/partidos/{id}/revisiones": {
+    "/api/v1/partidos/{id}/revisiones": {
       "post": {
         "tags": [
           "Partidos"
@@ -561,7 +561,7 @@
         }
       }
     },
-    "/api/elecciones": {
+    "/api/v1/elecciones": {
       "get": {
         "tags": [
           "Elecciones"
@@ -636,7 +636,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/transiciones": {
+    "/api/v1/elecciones/{codigo}/transiciones": {
       "post": {
         "tags": [
           "Elecciones"
@@ -677,7 +677,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/partidos": {
+    "/api/v1/elecciones/{codigo}/partidos": {
       "get": {
         "tags": [
           "Partidos"
@@ -769,7 +769,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/centros": {
+    "/api/v1/elecciones/{codigo}/centros": {
       "get": {
         "tags": [
           "Centros de votación"
@@ -861,7 +861,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/centros/{centro}/mesas": {
+    "/api/v1/elecciones/{codigo}/centros/{centro}/mesas": {
       "get": {
         "tags": [
           "Mesas"
@@ -969,7 +969,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/candidaturas": {
+    "/api/v1/elecciones/{codigo}/candidaturas": {
       "get": {
         "tags": [
           "Candidaturas"
@@ -1079,7 +1079,7 @@
         }
       }
     },
-    "/api/clock/reset": {
+    "/api/v1/clock/reset": {
       "post": {
         "tags": [
           "Reloj de pruebas"
@@ -1100,7 +1100,7 @@
         }
       }
     },
-    "/api/candidaturas/{id}/revisiones": {
+    "/api/v1/candidaturas/{id}/revisiones": {
       "post": {
         "tags": [
           "Candidaturas"
@@ -1142,7 +1142,7 @@
         }
       }
     },
-    "/api/solicitudes/partidos": {
+    "/api/v1/solicitudes/partidos": {
       "get": {
         "tags": [
           "Partidos"
@@ -1196,7 +1196,7 @@
         }
       }
     },
-    "/api/solicitudes/candidaturas": {
+    "/api/v1/solicitudes/candidaturas": {
       "get": {
         "tags": [
           "Candidaturas"
@@ -1268,7 +1268,7 @@
         }
       }
     },
-    "/api/partidos/{id}/logotipo": {
+    "/api/v1/partidos/{id}/logotipo": {
       "get": {
         "tags": [
           "Partidos"
@@ -1301,7 +1301,7 @@
         }
       }
     },
-    "/api/partidos/{id}/documento": {
+    "/api/v1/partidos/{id}/documento": {
       "get": {
         "tags": [
           "Partidos"
@@ -1334,7 +1334,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/ocupacion": {
+    "/api/v1/elecciones/{codigo}/ocupacion": {
       "get": {
         "tags": [
           "Padrón"
@@ -1423,7 +1423,7 @@
         }
       }
     },
-    "/api/departamentos": {
+    "/api/v1/departamentos": {
       "get": {
         "tags": [
           "Territorios"
@@ -1448,7 +1448,7 @@
         "security": []
       }
     },
-    "/api/departamentos/{codigo}/municipios": {
+    "/api/v1/departamentos/{codigo}/municipios": {
       "get": {
         "tags": [
           "Territorios"
@@ -1483,7 +1483,7 @@
         "security": []
       }
     },
-    "/api/candidaturas/{id}/fotografia": {
+    "/api/v1/candidaturas/{id}/fotografia": {
       "get": {
         "tags": [
           "Candidaturas"
@@ -1516,7 +1516,7 @@
         }
       }
     },
-    "/api/candidaturas/{id}/documento": {
+    "/api/v1/candidaturas/{id}/documento": {
       "get": {
         "tags": [
           "Candidaturas"
@@ -1549,7 +1549,7 @@
         }
       }
     },
-    "/api/archivos/{id}": {
+    "/api/v1/archivos/{id}": {
       "get": {
         "tags": [
           "Archivos"

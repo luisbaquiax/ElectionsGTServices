@@ -24,7 +24,7 @@ final class RevisarCandidaturaHttpMapper {
     }
 
     static RevisarCandidaturaResponse aResponse(RevisarCandidaturaResult result) {
-        String ruta = "/api/candidaturas/" + result.id();
+        String ruta = "/api/v1/candidaturas/" + result.id();
         return new RevisarCandidaturaResponse(
                 result.id(),
                 result.eleccion(),

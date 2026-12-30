@@ -20,7 +20,7 @@ class ConsultarCandidaturaEndpoint {
 
     private final ConsultarCandidaturaUseCase useCase;
 
-    @GetMapping("/api/candidaturas/{id}")
+    @GetMapping("/api/v1/candidaturas/{id}")
     @Operation(summary = "Consulta una candidatura y su historial")
     ConsultarCandidaturaResponse consultar(
             @PathVariable("id") long id,

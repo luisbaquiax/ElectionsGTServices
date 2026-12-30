@@ -131,7 +131,7 @@ class ArchivosIT {
 
     @Test
     void rechazaUnIdQueNoEsNumerico() throws Exception {
-        mockMvc.perform(get("/api/archivos/abc"))
+        mockMvc.perform(get("/api/v1/archivos/abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("solicitud-invalida"));
     }
@@ -188,7 +188,7 @@ class ArchivosIT {
     @ValueSource(ints = {5 * 1024 * 1024 + 1, 12 * 1024 * 1024})
     void respondeProblemDetailSiSpringCortaLaPeticion(int bytes) throws Exception {
         HttpRequest solicitud = HttpRequest.newBuilder(
-                        URI.create("http://localhost:" + puerto + "/api/elecciones"))
+                        URI.create("http://localhost:" + puerto + "/api/v1/elecciones"))
                 .header("Authorization", "Bearer " + TokensPrueba.administrador())
                 .header("Content-Type", "multipart/form-data; boundary=limite")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(multipart(bytes)))
@@ -219,7 +219,7 @@ class ArchivosIT {
     }
 
     private ResultActions descargar(long id) throws Exception {
-        return mockMvc.perform(get("/api/archivos/{id}", id));
+        return mockMvc.perform(get("/api/v1/archivos/{id}", id));
     }
 
     private void verificarNoEncontrado(long id) throws Exception {

@@ -21,7 +21,7 @@ class DescargarDocumentoCandidaturaEndpoint {
 
     private final DescargarDocumentoCandidaturaUseCase useCase;
 
-    @GetMapping("/api/candidaturas/{id}/documento")
+    @GetMapping("/api/v1/candidaturas/{id}/documento")
     @Operation(summary = "Descarga el documento legal")
     ResponseEntity<byte[]> descargar(
             @PathVariable("id") long id,

@@ -62,7 +62,7 @@ class SinReintentosTest {
     @Test
     void un503DelServicioLlegaUnaSolaVez() throws Exception {
         HttpRequest peticion = HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + puerto + "/api/elecciones/EG-2027/votos"))
+                .uri(URI.create("http://localhost:" + puerto + "/api/v1/elecciones/EG-2027/votos"))
                 .header("Authorization", "Bearer " + token())
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build();
