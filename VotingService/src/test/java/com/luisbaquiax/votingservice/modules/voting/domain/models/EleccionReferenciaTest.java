@@ -42,4 +42,13 @@ class EleccionReferenciaTest {
         fallaCon("eleccion-estado-no-permitido",
                 () -> abierta.cerrar().exigirVotacionEnCurso(INICIO));
     }
+
+    @Test
+    void laParticipacionSeConsultaDesdeLaApertura() {
+        fallaCon("participacion-no-disponible", PROGRAMADA::exigirParticipacionDisponible);
+        assertThatNoException().isThrownBy(() -> {
+            PROGRAMADA.abrir().exigirParticipacionDisponible();
+            PROGRAMADA.cerrar().exigirParticipacionDisponible();
+        });
+    }
 }

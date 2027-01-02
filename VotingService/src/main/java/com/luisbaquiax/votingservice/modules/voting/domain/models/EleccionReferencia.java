@@ -1,6 +1,7 @@
 package com.luisbaquiax.votingservice.modules.voting.domain.models;
 
 import com.luisbaquiax.votingservice.modules.voting.domain.exceptions.ElectionStateNotAllowedException;
+import com.luisbaquiax.votingservice.modules.voting.domain.exceptions.TurnoutNotAvailableException;
 import com.luisbaquiax.votingservice.modules.voting.domain.exceptions.VotingClosedException;
 
 import java.time.Instant;
@@ -50,6 +51,12 @@ public record EleccionReferencia(
             throw new ElectionStateNotAllowedException(estado);
         if (!ahora.isBefore(cierreJornada))
             throw new VotingClosedException();
+    }
+
+    /** La participación se puede consultar desde que abre la jornada. */
+    public void exigirParticipacionDisponible() {
+        if (estado == EstadoEleccion.PROGRAMADA)
+            throw new TurnoutNotAvailableException();
     }
 
     private EleccionReferencia avanzarA(EstadoEleccion destino) {

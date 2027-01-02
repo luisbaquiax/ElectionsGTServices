@@ -1,6 +1,5 @@
 package com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.partido.inscribir.application;
 
-import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.application.api.enums.EstadoSolicitud;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.application.api.events.PartidoEnviado;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.eleccion.application.port.out.IEleccionRepository;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.eleccion.domain.models.Eleccion;
@@ -38,8 +37,7 @@ public class InscribirPartidoTransaccion {
         validator.validar(eleccion, command);
 
         Instant ahora = reloj.instant();
-        Partido partido = partidos.guardar(new Partido(
-                null,
+        Partido partido = partidos.guardar(Partido.inscribir(
                 eleccion.id(),
                 command.nombre(),
                 command.siglas(),
@@ -47,9 +45,6 @@ public class InscribirPartidoTransaccion {
                 command.solicitante().cui(),
                 logotipoId,
                 documentacionId,
-                EstadoSolicitud.PENDIENTE,
-                0,
-                ahora,
                 ahora));
         Revision envio = registro.registrarEnvio(
                 new PartidoEnviado(

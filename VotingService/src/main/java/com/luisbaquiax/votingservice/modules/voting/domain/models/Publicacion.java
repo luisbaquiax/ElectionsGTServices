@@ -1,6 +1,8 @@
 package com.luisbaquiax.votingservice.modules.voting.domain.models;
 
+import com.luisbaquiax.votingservice.modules.voting.domain.exceptions.PdfNotAvailableException;
 import com.luisbaquiax.votingservice.modules.voting.domain.exceptions.PublicationNotAllowedException;
+import com.luisbaquiax.votingservice.modules.voting.domain.exceptions.ResultsNotPublishedException;
 
 import java.time.Instant;
 
@@ -14,6 +16,18 @@ public record Publicacion(
 
     public static Publicacion escrutada(long eleccionId, Instant ahora) {
         return new Publicacion(eleccionId, EstadoPublicacion.SIN_PUBLICAR, ahora, null, null);
+    }
+
+    /** Los resultados son visibles desde que se publican los preliminares. */
+    public void exigirPublicada() {
+        if (estado == EstadoPublicacion.SIN_PUBLICAR)
+            throw new ResultsNotPublishedException();
+    }
+
+    /** Solo los resultados definitivos se exportan. */
+    public void exigirDefinitiva() {
+        if (estado != EstadoPublicacion.DEFINITIVO)
+            throw new PdfNotAvailableException();
     }
 
     /** Solo avanza un paso: primero PRELIMINAR y después DEFINITIVO. */

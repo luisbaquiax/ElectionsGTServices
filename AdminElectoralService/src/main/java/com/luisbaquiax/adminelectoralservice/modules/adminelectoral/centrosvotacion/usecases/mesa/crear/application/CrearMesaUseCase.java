@@ -19,12 +19,10 @@ public class CrearMesaUseCase {
     @Transactional
     public CrearMesaResult ejecutar(CrearMesaCommand command) {
         Centro centro = ubicacion.bloquearParaCambios(command.eleccion(), command.centro());
-        Mesa mesa = mesas.guardar(new Mesa(
-                null,
+        Mesa mesa = mesas.guardar(Mesa.nueva(
                 centro.id(),
                 command.codigo(),
-                command.capacidad(),
-                0));
+                command.capacidad()));
         return CrearMesaResult.desde(mesa);
     }
 }

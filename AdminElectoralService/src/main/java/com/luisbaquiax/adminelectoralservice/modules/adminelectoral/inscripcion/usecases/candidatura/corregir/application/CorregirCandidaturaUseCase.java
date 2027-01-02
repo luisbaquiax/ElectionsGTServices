@@ -10,7 +10,6 @@ import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.domain.exceptions.PartyNotFoundException;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.domain.models.Candidatura;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.domain.models.Partido;
-import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.validators.ReglaMunicipioSegunCargo;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.solicitud.helpers.ArchivosSolicitud;
 import com.luisbaquiax.adminelectoralservice.modules.renap.application.api.CiudadanoResumen;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +27,6 @@ public class CorregirCandidaturaUseCase {
     private final IEleccionRepository elecciones;
     private final IPartidoRepository partidos;
     private final ICandidaturaRepository candidaturas;
-    private final ReglaMunicipioSegunCargo municipioSegunCargo;
     private final CorregirCandidaturaValidator validator;
     private final ValidadorCiudadano validadorCiudadano;
     private final ArchivosSolicitud archivos;
@@ -39,7 +37,7 @@ public class CorregirCandidaturaUseCase {
      * Los archivos sustituidos se eliminan solo después de confirmar.
      */
     public CorregirCandidaturaResult ejecutar(CorregirCandidaturaCommand command) {
-        municipioSegunCargo.validar(command.cargo(), command.municipio());
+        Candidatura.exigirMunicipioSegunCargo(command.cargo(), command.municipio());
 
         Candidatura anterior = candidaturas.buscar(command.candidaturaId())
                 .orElseThrow(CandidacyNotFoundException::new);

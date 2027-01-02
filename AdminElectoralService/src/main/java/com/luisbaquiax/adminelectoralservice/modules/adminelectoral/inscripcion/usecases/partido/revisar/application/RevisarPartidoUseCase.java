@@ -34,6 +34,7 @@ public class RevisarPartidoUseCase {
     /** Aprobar hace público el logotipo en la misma transacción. */
     @Transactional
     public RevisarPartidoResult ejecutar(RevisarPartidoCommand command) {
+        // Respuesta temprana, antes de consultar; la entidad también lo exige al revisar.
         FlujoRevision.exigirMotivo(command.estado(), command.motivo());
         Partido partido = partidos.buscar(command.partidoId())
                 .orElseThrow(PartyNotFoundException::new);
@@ -41,8 +42,11 @@ public class RevisarPartidoUseCase {
                 .orElseThrow(ElectionNotFoundException::new)
                 .exigirConfiguracion();
         Instant ahora = reloj.instant();
-        Partido revisado = partido.revisar(command.estado(), ahora);
-        FlujoRevision.exigirVersion(partido.version(), command.version());
+        Partido revisado = partido.revisar(
+                command.estado(),
+                command.motivo(),
+                command.version(),
+                ahora);
 
         revisado = partidos.guardar(revisado);
         if (revisado.estado() == EstadoSolicitud.APROBADO)

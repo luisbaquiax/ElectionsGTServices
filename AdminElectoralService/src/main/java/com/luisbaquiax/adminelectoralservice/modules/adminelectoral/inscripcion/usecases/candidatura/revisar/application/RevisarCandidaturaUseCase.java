@@ -38,6 +38,7 @@ public class RevisarCandidaturaUseCase {
     /** Aprobar hace pública la fotografía en la misma transacción. */
     @Transactional
     public RevisarCandidaturaResult ejecutar(RevisarCandidaturaCommand command) {
+        // Respuesta temprana, antes de consultar; la entidad también lo exige al revisar.
         FlujoRevision.exigirMotivo(command.estado(), command.motivo());
         Candidatura candidatura = candidaturas.buscar(command.candidaturaId())
                 .orElseThrow(CandidacyNotFoundException::new);
@@ -45,8 +46,11 @@ public class RevisarCandidaturaUseCase {
                 .orElseThrow(ElectionNotFoundException::new)
                 .exigirConfiguracion();
         Instant ahora = reloj.instant();
-        Candidatura revisada = candidatura.revisar(command.estado(), ahora);
-        FlujoRevision.exigirVersion(candidatura.version(), command.version());
+        Candidatura revisada = candidatura.revisar(
+                command.estado(),
+                command.motivo(),
+                command.version(),
+                ahora);
 
         revisada = candidaturas.guardar(revisada);
         if (revisada.estado() == EstadoSolicitud.APROBADO)

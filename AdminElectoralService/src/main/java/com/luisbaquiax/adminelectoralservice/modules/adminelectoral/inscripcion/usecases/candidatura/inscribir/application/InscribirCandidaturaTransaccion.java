@@ -1,6 +1,5 @@
 package com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.inscribir.application;
 
-import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.application.api.enums.EstadoSolicitud;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.application.api.events.CandidaturaEnviada;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.eleccion.application.port.out.IEleccionRepository;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.eleccion.domain.exceptions.ElectionNotFoundException;
@@ -41,8 +40,7 @@ public class InscribirCandidaturaTransaccion {
                 .orElseThrow(ElectionNotFoundException::new);
         Partido partido = validator.validar(eleccion, command);
         Instant ahora = reloj.instant();
-        Candidatura candidatura = candidaturas.guardar(new Candidatura(
-                null,
+        Candidatura candidatura = candidaturas.guardar(Candidatura.inscribir(
                 partido.eleccionId(),
                 partido.id(),
                 command.ciudadano(),
@@ -51,9 +49,6 @@ public class InscribirCandidaturaTransaccion {
                 command.municipio(),
                 fotografiaId,
                 documentoId,
-                EstadoSolicitud.PENDIENTE,
-                0,
-                ahora,
                 ahora));
         registro.registrarEnvio(
                 new CandidaturaEnviada(

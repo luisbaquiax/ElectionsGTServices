@@ -26,7 +26,6 @@ class CorregirCandidaturaUseCaseTest {
     private final EscenarioSolicitudes e = c.e;
     private final CorregirCandidaturaValidator validator = new CorregirCandidaturaValidator(
             c.plazo,
-            c.noRepresentante,
             c.municipioConCentros,
             c.candidatoUnico,
             c.cargoDisponible);
@@ -34,7 +33,6 @@ class CorregirCandidaturaUseCaseTest {
             e.elecciones,
             e.partidos,
             c.candidaturas,
-            c.municipioSegunCargo,
             validator,
             c.validadorCiudadano,
             e.archivos,

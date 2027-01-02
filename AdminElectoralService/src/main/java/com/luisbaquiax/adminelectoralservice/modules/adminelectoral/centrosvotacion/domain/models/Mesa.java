@@ -1,12 +1,19 @@
 package com.luisbaquiax.adminelectoralservice.modules.adminelectoral.centrosvotacion.domain.models;
 
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.centrosvotacion.domain.exceptions.NoCapacityException;
-/** La ocupación nunca es negativa ni supera la capacidad. */
+/** La capacidad es mayor que cero; la ocupación nunca es negativa ni la supera. */
 public record Mesa(Long id, long centroId, String codigo, int capacidad, int ocupados) {
 
     public Mesa {
+        if (capacidad < 1)
+            throw new IllegalArgumentException("La capacidad de la mesa debe ser mayor que cero.");
         if (ocupados < 0 || ocupados > capacidad)
             throw new IllegalArgumentException("La ocupación no cabe en la capacidad de la mesa.");
+    }
+
+    /** Una mesa nueva comienza sin lugares ocupados. */
+    public static Mesa nueva(long centroId, String codigo, int capacidad) {
+        return new Mesa(null, centroId, codigo, capacidad, 0);
     }
 
     public int disponibles() {

@@ -3,10 +3,8 @@ package com.luisbaquiax.votingservice.modules.voting.usecases.consultarparticipa
 import com.luisbaquiax.votingservice.modules.shared.application.api.pagination.Pagina;
 import com.luisbaquiax.votingservice.modules.voting.application.port.out.IPadronRepository;
 import com.luisbaquiax.votingservice.modules.voting.application.port.out.IPapeletaRepository;
-import com.luisbaquiax.votingservice.modules.voting.domain.exceptions.TurnoutNotAvailableException;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.EleccionReferencia;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.EmpadronadosMunicipio;
-import com.luisbaquiax.votingservice.modules.voting.domain.models.EstadoEleccion;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.Nivel;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.ParticipacionAmbito;
 import com.luisbaquiax.votingservice.modules.voting.usecases.helpers.BuscadorEleccion;
@@ -31,8 +29,7 @@ public class ConsultarParticipacionUseCase {
     @Transactional(readOnly = true)
     public Pagina<ConsultarParticipacionResult> ejecutar(ConsultarParticipacionQuery query) {
         EleccionReferencia eleccion = elecciones.buscar(query.eleccion());
-        if (eleccion.estado().compareTo(EstadoEleccion.ABIERTA) < 0)
-            throw new TurnoutNotAvailableException();
+        eleccion.exigirParticipacionDisponible();
         List<ParticipacionAmbito> ambitos = sumar(
                 query.nivel(),
                 padron.contarPorMunicipio(eleccion.id()),
