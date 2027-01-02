@@ -254,11 +254,11 @@ class NotificacionesIT {
 
     @Test
     void soloElAdministradorLasConsultaYReintenta() throws Exception {
-        mockMvc.perform(get("/api/notificaciones")).andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/notificaciones").with(REVISOR))
+        mockMvc.perform(get("/api/v1/notificaciones")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/notificaciones").with(REVISOR))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("acceso-denegado"));
-        mockMvc.perform(post("/api/notificaciones/1/reintentos").with(REVISOR))
+        mockMvc.perform(post("/api/v1/notificaciones/1/reintentos").with(REVISOR))
                 .andExpect(status().isForbidden());
         reintentar(999_999)
                 .andExpect(status().isNotFound())
@@ -331,12 +331,12 @@ class NotificacionesIT {
     }
 
     private ResultActions consultar(String estado) throws Exception {
-        return mockMvc.perform(get("/api/notificaciones?estado=" + estado).with(ADMIN));
+        return mockMvc.perform(get("/api/v1/notificaciones?estado=" + estado).with(ADMIN));
     }
 
     private ResultActions reintentar(long id) throws Exception {
         return mockMvc.perform(
-                post("/api/notificaciones/" + id + "/reintentos").with(ADMIN));
+                post("/api/v1/notificaciones/" + id + "/reintentos").with(ADMIN));
     }
 
     private static RequestPostProcessor personal(String rol) {

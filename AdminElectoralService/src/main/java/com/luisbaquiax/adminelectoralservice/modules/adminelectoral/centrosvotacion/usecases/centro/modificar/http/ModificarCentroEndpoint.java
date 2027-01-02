@@ -19,7 +19,7 @@ class ModificarCentroEndpoint {
 
     private final ModificarCentroUseCase useCase;
 
-    @PutMapping("/api/elecciones/{codigo}/centros/{centro}")
+    @PutMapping("/api/v1/elecciones/{codigo}/centros/{centro}")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Modifica un centro en CONFIGURACION")
     ModificarCentroResponse modificar(

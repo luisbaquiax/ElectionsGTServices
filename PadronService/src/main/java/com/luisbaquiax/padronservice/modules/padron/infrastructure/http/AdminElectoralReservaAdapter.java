@@ -54,8 +54,12 @@ class AdminElectoralReservaAdapter implements IReservaMesa {
 
     @PostConstruct
     void avisarCambiosDelCircuito() {
-        circuitos.circuitBreaker(RESILIENCIA).getEventPublisher().onStateTransition(evento ->
-                log.warn("Circuito {}: {}", RESILIENCIA, evento.getStateTransition()));
+        circuitos.circuitBreaker(RESILIENCIA)
+                .getEventPublisher()
+                .onStateTransition(evento ->
+                        log.warn("Circuito {}: {}",
+                                RESILIENCIA,
+                                evento.getStateTransition()));
     }
 
     @Override
@@ -127,7 +131,9 @@ class AdminElectoralReservaAdapter implements IReservaMesa {
                 : new ReservationUnavailableException(ex);
     }
 
-    /** Ningún intento quedó sin respuesta: no hay ningún lugar reservado. */
+    /**
+     * Ningún intento quedó sin respuesta: no hay ningún lugar reservado.
+     */
     private static ElectionsException rechazada(RuntimeException ex) {
         if (ex instanceof CallNotPermittedException)
             return new ReservationsSuspendedException(ex);

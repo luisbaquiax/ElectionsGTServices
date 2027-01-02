@@ -84,7 +84,7 @@ class EmpadronamientoIT {
 
     static final String CUI_CON_FALLO = "9000000000101";
     private static final String CUI = "1000000000101";
-    private static final String RUTA = "/api/elecciones/EG-2027/empadronamiento";
+    private static final String RUTA = "/api/v1/elecciones/EG-2027/empadronamiento";
     private static final String TRAZA = "5b0c1f0e-7f3a-4a0e-9c55-0d8f6a3b2c11";
     private static final String COLA = "prueba.padron";
     private static final RequestPostProcessor ADMIN = jwt()
@@ -308,7 +308,7 @@ class EmpadronamientoIT {
     @Test
     void validaElPlazoConElRelojSimulado() throws Exception {
         try {
-            mvc.perform(put("/api/clock/padron").with(ADMIN)
+            mvc.perform(put("/api/v1/clock/padron").with(ADMIN)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"dateTime\": \"2027-05-01T00:00:00\"}"))
                     .andExpect(status().isOk());
@@ -316,7 +316,7 @@ class EmpadronamientoIT {
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.codigo").value("plazo-vencido"));
         } finally {
-            mvc.perform(post("/api/clock/padron/reset").with(ADMIN)).andExpect(status().isOk());
+            mvc.perform(post("/api/v1/clock/padron/reset").with(ADMIN)).andExpect(status().isOk());
         }
     }
 
@@ -327,12 +327,12 @@ class EmpadronamientoIT {
         mvc.perform(get(RUTA + "/ejecuciones").with(ciudadano(CUI)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("acceso-denegado"));
-        mvc.perform(get("/api/elecciones/EG-2027/padron").with(ciudadano(CUI)))
+        mvc.perform(get("/api/v1/elecciones/EG-2027/padron").with(ciudadano(CUI)))
                 .andExpect(status().isForbidden());
         mvc.perform(get(RUTA).with(ciudadano(CUI)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("empadronamiento-no-encontrado"));
-        mvc.perform(post("/api/elecciones/OTRA/empadronamiento").with(ciudadano(CUI)))
+        mvc.perform(post("/api/v1/elecciones/OTRA/empadronamiento").with(ciudadano(CUI)))
                 .andExpect(jsonPath("$.codigo").value("eleccion-no-encontrada"));
         ejecuciones("OTRO").andExpect(status().isBadRequest());
     }
@@ -354,7 +354,7 @@ class EmpadronamientoIT {
     }
 
     private ResultActions padron(String filtros) throws Exception {
-        return mvc.perform(get("/api/elecciones/EG-2027/padron" + filtros).with(ADMIN));
+        return mvc.perform(get("/api/v1/elecciones/EG-2027/padron" + filtros).with(ADMIN));
     }
 
     private static RequestPostProcessor ciudadano(String cui) {

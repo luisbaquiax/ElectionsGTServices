@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 abstract class EntornoVotacion {
 
-    static final String ELECCION = "/api/elecciones/EG-PRUEBA";
+    static final String ELECCION = "/api/v1/elecciones/EG-PRUEBA";
     static final String VOTOS = ELECCION + "/votos";
     static final String ANA = "1000000000101";
     static final String LUIS = "1000000000202";

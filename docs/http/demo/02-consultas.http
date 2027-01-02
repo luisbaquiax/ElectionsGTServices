@@ -2,7 +2,7 @@
 # Solo consultas: se pueden repetir.
 
 ### 1. Login del administrador: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{admin}}", "contrasena": "{{claveAdmin}}"}
@@ -14,7 +14,7 @@ Content-Type: application/json
 %}
 
 ### 2. Login del revisor: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{revisor}}", "contrasena": "{{claveRevisor}}"}
@@ -26,7 +26,7 @@ Content-Type: application/json
 %}
 
 ### 3. Login de un ciudadano que ya votó: 200
-POST {{baseUrl}}/api/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {"username": "{{cuiYaVoto}}", "contrasena": "{{claveCiudadano}}"}
@@ -38,7 +38,7 @@ Content-Type: application/json
 %}
 
 ### 4. Candidaturas a la presidencia, sin autenticarse: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas?cargo=PRESIDENCIA
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/candidaturas?cargo=PRESIDENCIA
 
 > {%
     client.test("Responde 200", () =>
@@ -48,7 +48,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}/candidaturas?cargo=PRESIDENCIA
 %}
 
 ### 5. Mi asignación de mesa: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenYaVoto}}
 
 > {%
@@ -57,7 +57,7 @@ Authorization: Bearer {{tokenYaVoto}}
 %}
 
 ### 6. SAGA completadas, con sus pasos: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPLETADA
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPLETADA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -68,7 +68,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 7. SAGA compensada: 200, el lugar se liberó
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPENSADA
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=COMPENSADA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -79,7 +79,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 8. SAGA fallida: 200, no había lugar que liberar
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=FALLIDA
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento/ejecuciones?estado=FALLIDA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -90,7 +90,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 9. Ocupación por mesa: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/ocupacion?nivel=MESA
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/ocupacion?nivel=MESA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -99,7 +99,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 10. Notificaciones enviadas: 200
-GET {{baseUrl}}/api/notificaciones?estado=ENVIADA
+GET {{baseUrl}}/api/v1/notificaciones?estado=ENVIADA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -108,7 +108,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 11. Notificaciones fallidas: 200, se puede reintentar
-GET {{baseUrl}}/api/notificaciones?estado=FALLIDA
+GET {{baseUrl}}/api/v1/notificaciones?estado=FALLIDA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -117,7 +117,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 12. Empadronarse con la elección abierta: 409
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/empadronamiento
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/empadronamiento
 Authorization: Bearer {{tokenYaVoto}}
 
 > {%

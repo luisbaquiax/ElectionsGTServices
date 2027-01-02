@@ -19,7 +19,7 @@ class ModificarEleccionEndpoint {
 
     private final ModificarEleccionUseCase useCase;
 
-    @PutMapping("/api/elecciones/{codigo}")
+    @PutMapping("/api/v1/elecciones/{codigo}")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Modifica el nombre y el calendario en CONFIGURACION")
     ModificarEleccionResponse modificar(

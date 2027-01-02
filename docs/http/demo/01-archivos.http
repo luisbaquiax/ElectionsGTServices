@@ -2,7 +2,7 @@
 # Sin token.
 
 ### 1. Logotipo de un partido aprobado: 200
-GET {{baseUrl}}/api/archivos/1
+GET {{baseUrl}}/api/v1/archivos/1
 
 > {%
     client.test("Responde 200", () =>
@@ -12,7 +12,7 @@ GET {{baseUrl}}/api/archivos/1
 >>! ../descargas/demo-partido-logotipo.png
 
 ### 2. Documento privado: 404
-GET {{baseUrl}}/api/archivos/2
+GET {{baseUrl}}/api/v1/archivos/2
 
 > {%
     client.test("Responde 404", () =>
@@ -22,7 +22,7 @@ GET {{baseUrl}}/api/archivos/2
 %}
 
 ### 3. Archivo inexistente: 404, igual que uno privado
-GET {{baseUrl}}/api/archivos/999999
+GET {{baseUrl}}/api/v1/archivos/999999
 
 > {%
     client.test("Responde 404", () =>
@@ -32,7 +32,7 @@ GET {{baseUrl}}/api/archivos/999999
 %}
 
 ### 4. Id no numérico: 400
-GET {{baseUrl}}/api/archivos/abc
+GET {{baseUrl}}/api/v1/archivos/abc
 
 > {%
     client.test("Responde 400", () =>

@@ -20,7 +20,7 @@ class ConsultarPapeletaEndpoint {
 
     private final ConsultarPapeletaUseCase consultarPapeleta;
 
-    @GetMapping("/api/elecciones/{codigo}/papeleta")
+    @GetMapping("/api/v1/elecciones/{codigo}/papeleta")
     @PreAuthorize("hasRole('CIUDADANO')")
     @Operation(summary = "Consulta las opciones del ciudadano autenticado")
     ConsultarPapeletaResponse consultar(

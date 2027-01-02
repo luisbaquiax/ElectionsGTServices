@@ -49,7 +49,7 @@ class VotingServiceApplicationTests {
 
     @Test
     void sinTokenResponde401ConProblemDetails() throws Exception {
-        mvc.perform(get("/api/x"))
+        mvc.perform(get("/api/v1/x"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.codigo").value("no-autenticado"))
@@ -58,7 +58,7 @@ class VotingServiceApplicationTests {
 
     @Test
     void aceptaElTokenDeUnUsuario() throws Exception {
-        pedir("/api/x", token("electionsgt", "CIUDADANO")).andExpect(status().isNotFound());
+        pedir("/api/v1/x", token("electionsgt", "CIUDADANO")).andExpect(status().isNotFound());
     }
 
     @Test

@@ -26,6 +26,19 @@ class MesaTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void unaMesaNuevaComienzaVacia() {
+        assertThat(Mesa.nueva(5, "M-1", 2)).isEqualTo(new Mesa(null, 5, "M-1", 2, 0));
+    }
+
+    @Test
+    void laCapacidadDebeSerMayorQueCero() {
+        assertThatThrownBy(() -> Mesa.nueva(5, "M-1", 0))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> mesa(0).conCapacidad(0))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static Mesa mesa(int ocupados) {
         return new Mesa(8L, 5, "M-1", 2, ocupados);
     }

@@ -85,7 +85,7 @@ class ResultadosIT extends EntornoVotacion {
                 .andExpect(jsonPath("$.ambitos.total").value(2))
                 .andExpect(jsonPath("$.ambitos.contenido.length()").value(1));
         error(resultados("?cargo=DIPUTADO", null), 400, "validacion");
-        error(mockMvc.perform(get("/api/elecciones/OTRA/resultados")),
+        error(mockMvc.perform(get("/api/v1/elecciones/OTRA/resultados")),
                 404, "eleccion-no-encontrada");
     }
 

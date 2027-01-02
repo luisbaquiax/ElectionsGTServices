@@ -24,7 +24,7 @@ final class RevisarPartidoHttpMapper {
     }
 
     static RevisarPartidoResponse aResponse(RevisarPartidoResult result) {
-        String ruta = "/api/partidos/" + result.id();
+        String ruta = "/api/v1/partidos/" + result.id();
         return new RevisarPartidoResponse(
                 result.id(),
                 result.eleccion(),

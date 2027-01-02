@@ -27,7 +27,7 @@ class InscribirCandidaturaEndpoint {
     private final InscribirCandidaturaUseCase useCase;
 
     @PostMapping(
-            path = "/api/elecciones/{codigo}/candidaturas",
+            path = "/api/v1/elecciones/{codigo}/candidaturas",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('CIUDADANO')")

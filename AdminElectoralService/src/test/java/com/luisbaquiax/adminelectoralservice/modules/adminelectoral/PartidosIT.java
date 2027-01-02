@@ -88,7 +88,7 @@ class PartidosIT extends EntornoSolicitudes {
                 .andExpect(jsonPath("$.contenido[0].nombre").value("Alianza"))
                 .andExpect(content().string(not(containsString(ANA))))
                 .andExpect(content().string(not(containsString("55500001"))));
-        error(consultar("/api/elecciones/X/partidos", anonymous()),
+        error(consultar("/api/v1/elecciones/X/partidos", anonymous()),
                 404, "eleccion-no-encontrada");
     }
 
@@ -98,7 +98,7 @@ class PartidosIT extends EntornoSolicitudes {
         String ruta = ultima("party", "partidos");
 
         for (String privada : List.of(
-                ruta, ruta + "/documento", ruta + "/logotipo", "/api/solicitudes/partidos"))
+                ruta, ruta + "/documento", ruta + "/logotipo", "/api/v1/solicitudes/partidos"))
             consultar(privada, anonymous()).andExpect(status().isUnauthorized());
         for (String ajena : List.of(ruta, ruta + "/documento", ruta + "/logotipo"))
             error(consultar(ajena, ciudadano(LUIS)), 403, "solicitud-ajena");
@@ -109,7 +109,7 @@ class PartidosIT extends EntornoSolicitudes {
                 .with(ciudadano(ANA))), 403, "acceso-denegado");
         error(inscribirPartido(revisor(), "Otro", "OTR"), 403, "acceso-denegado");
         inscribirPartido(anonymous(), "Otro", "OTR").andExpect(status().isUnauthorized());
-        error(consultar("/api/partidos/999999", revisor()), 404, "partido-no-encontrado");
+        error(consultar("/api/v1/partidos/999999", revisor()), 404, "partido-no-encontrado");
 
         for (RequestPostProcessor permitido : List.of(
                 ciudadano(ANA), revisor(), personal("ADMINISTRADOR_ELECTORAL")))
@@ -125,7 +125,7 @@ class PartidosIT extends EntornoSolicitudes {
     void cadaQuienListaLasSolicitudesQueLeCorresponden() throws Exception {
         partidoAprobado(ANA, "Alianza", "ALI");
         inscribirPartido(LUIS, "Bloque", "BLO").andExpect(status().isCreated());
-        String lista = "/api/solicitudes/partidos";
+        String lista = "/api/v1/solicitudes/partidos";
 
         consultar(lista, ciudadano(LUIS))
                 .andExpect(jsonPath("$.total").value(1))

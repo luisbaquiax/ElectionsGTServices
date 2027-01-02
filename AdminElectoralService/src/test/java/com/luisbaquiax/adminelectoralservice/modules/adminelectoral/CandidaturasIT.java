@@ -56,7 +56,7 @@ class CandidaturasIT extends EntornoSolicitudes {
                 .andExpect(status().isOk());
         inscribirCandidatura(ANA, LUIS, "PRESIDENCIA", "").andExpect(status().isCreated());
         String publica = ELECCION + "/candidaturas";
-        String privada = "/api/solicitudes/candidaturas";
+        String privada = "/api/v1/solicitudes/candidaturas";
 
         total(consultar(publica, anonymous()), 1);
         total(consultar(publica + "?cargo=PRESIDENCIA", anonymous()), 0);
@@ -84,7 +84,7 @@ class CandidaturasIT extends EntornoSolicitudes {
                 403, "acceso-denegado");
         inscribirCandidatura(anonymous(), LUIS, "PRESIDENCIA", "")
                 .andExpect(status().isUnauthorized());
-        error(consultar("/api/candidaturas/999999", revisor()),
+        error(consultar("/api/v1/candidaturas/999999", revisor()),
                 404, "candidatura-no-encontrada");
     }
 

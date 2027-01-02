@@ -25,7 +25,7 @@ class CorregirCandidaturaEndpoint {
     private final CorregirCandidaturaUseCase useCase;
 
     @PutMapping(
-            path = "/api/candidaturas/{id}",
+            path = "/api/v1/candidaturas/{id}",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('CIUDADANO')")
     @Operation(summary = "Corrige y reenvía una candidatura observada")

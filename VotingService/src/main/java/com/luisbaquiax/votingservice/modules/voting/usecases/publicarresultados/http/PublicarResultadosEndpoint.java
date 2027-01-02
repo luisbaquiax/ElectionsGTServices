@@ -21,7 +21,7 @@ class PublicarResultadosEndpoint {
 
     private final PublicarResultadosUseCase publicarResultados;
 
-    @PostMapping("/api/elecciones/{codigo}/resultados/publicaciones")
+    @PostMapping("/api/v1/elecciones/{codigo}/resultados/publicaciones")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Publica los resultados preliminares y después los definitivos")

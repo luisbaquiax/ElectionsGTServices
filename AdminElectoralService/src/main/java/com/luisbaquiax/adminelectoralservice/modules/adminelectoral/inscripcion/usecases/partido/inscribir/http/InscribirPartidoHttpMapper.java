@@ -27,7 +27,7 @@ final class InscribirPartidoHttpMapper {
     }
 
     static InscribirPartidoResponse aResponse(InscribirPartidoResult result) {
-        String ruta = "/api/partidos/" + result.id();
+        String ruta = "/api/v1/partidos/" + result.id();
         return new InscribirPartidoResponse(
                 result.id(),
                 result.eleccion(),

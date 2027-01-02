@@ -21,7 +21,7 @@ class CrearCentroEndpoint {
 
     private final CrearCentroUseCase useCase;
 
-    @PostMapping("/api/elecciones/{codigo}/centros")
+    @PostMapping("/api/v1/elecciones/{codigo}/centros")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Crea un centro en CONFIGURACION")

@@ -4,12 +4,10 @@ import com.luisbaquiax.votingservice.modules.voting.application.port.out.FiltroR
 import com.luisbaquiax.votingservice.modules.voting.application.port.out.ICandidaturaRepository;
 import com.luisbaquiax.votingservice.modules.voting.application.port.out.IResultadoRepository;
 import com.luisbaquiax.votingservice.modules.voting.application.readmodel.ResultadosPublicados;
-import com.luisbaquiax.votingservice.modules.voting.domain.exceptions.PdfNotAvailableException;
 import com.luisbaquiax.votingservice.modules.voting.domain.exceptions.ResultsNotPublishedException;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.CandidaturaReferencia;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.Conteo;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.EleccionReferencia;
-import com.luisbaquiax.votingservice.modules.voting.domain.models.EstadoPublicacion;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.Publicacion;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.ResultadoAmbito.VotosCandidatura;
 import com.luisbaquiax.votingservice.modules.voting.domain.models.ResultadoAmbito;
@@ -38,8 +36,8 @@ public class LectorResultados {
     public ResultadosPublicados publicados(String codigoEleccion, FiltroResultados filtro) {
         EleccionReferencia eleccion = elecciones.buscar(codigoEleccion);
         Publicacion publicacion = resultados.buscar(eleccion.id())
-                .filter(actual -> actual.estado() != EstadoPublicacion.SIN_PUBLICAR)
                 .orElseThrow(ResultsNotPublishedException::new);
+        publicacion.exigirPublicada();
         return new ResultadosPublicados(
                 eleccion,
                 publicacion,
@@ -52,8 +50,7 @@ public class LectorResultados {
     @Transactional(readOnly = true)
     public ResultadosPublicados definitivos(String codigoEleccion, FiltroResultados filtro) {
         ResultadosPublicados publicados = publicados(codigoEleccion, filtro);
-        if (publicados.publicacion().estado() != EstadoPublicacion.DEFINITIVO)
-            throw new PdfNotAvailableException();
+        publicados.publicacion().exigirDefinitiva();
         return publicados;
     }
 

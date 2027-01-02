@@ -2,7 +2,7 @@
 # Sin los datos de demostración, que ya traen una elección abierta.
 
 ### 1. Crear elección: 201
-POST {{baseUrl}}/api/elecciones
+POST {{baseUrl}}/api/v1/elecciones
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -24,7 +24,7 @@ Content-Type: application/json
 %}
 
 ### 2. Listar elecciones, anónimo: 200
-GET {{baseUrl}}/api/elecciones?pagina=0&tamano=20
+GET {{baseUrl}}/api/v1/elecciones?pagina=0&tamano=20
 
 > {%
     client.test("Responde 200", () =>
@@ -32,7 +32,7 @@ GET {{baseUrl}}/api/elecciones?pagina=0&tamano=20
 %}
 
 ### 3. Consultar elección: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}
 
 > {%
     client.test("Responde 200", () =>
@@ -40,7 +40,7 @@ GET {{baseUrl}}/api/elecciones/{{eleccion}}
 %}
 
 ### 4. Modificar elección: 200
-PUT {{baseUrl}}/api/elecciones/{{eleccion}}
+PUT {{baseUrl}}/api/v1/elecciones/{{eleccion}}
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -62,7 +62,7 @@ Content-Type: application/json
 %}
 
 ### 5. Crear centro: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -80,7 +80,7 @@ Content-Type: application/json
 %}
 
 ### 6. Crear mesa: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101/mesas
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros/CV-0101/mesas
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -95,7 +95,7 @@ Content-Type: application/json
 %}
 
 ### 7. Listar centros con ocupación: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/centros
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -104,7 +104,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 8. Listar mesas disponibles: 200
-GET {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0101/mesas
+GET {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros/CV-0101/mesas
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -113,7 +113,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 9. Programar antes de la fecha: 409
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/transiciones
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/transiciones
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -129,7 +129,7 @@ Content-Type: application/json
 %}
 
 ### 10. Segunda elección sin publicar: 409
-POST {{baseUrl}}/api/elecciones
+POST {{baseUrl}}/api/v1/elecciones
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -153,7 +153,7 @@ Content-Type: application/json
 %}
 
 ### 11. Crear un centro que se eliminará: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -171,7 +171,7 @@ Content-Type: application/json
 %}
 
 ### 12. Crear su mesa: 201
-POST {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas
+POST {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros/CV-0102/mesas
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -186,7 +186,7 @@ Content-Type: application/json
 %}
 
 ### 13. Modificar centro: 200
-PUT {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102
+PUT {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros/CV-0102
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -203,7 +203,7 @@ Content-Type: application/json
 %}
 
 ### 14. Modificar mesa: 200
-PUT {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
+PUT {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -217,7 +217,7 @@ Content-Type: application/json
 %}
 
 ### 15. Capacidad de mesa no positiva: 400
-PUT {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
+PUT {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
 Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
@@ -233,7 +233,7 @@ Content-Type: application/json
 %}
 
 ### 16. Eliminar mesa: 204
-DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
+DELETE {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros/CV-0102/mesas/M1
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -242,7 +242,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 17. Eliminar centro: 204
-DELETE {{baseUrl}}/api/elecciones/{{eleccion}}/centros/CV-0102
+DELETE {{baseUrl}}/api/v1/elecciones/{{eleccion}}/centros/CV-0102
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -253,7 +253,7 @@ Authorization: Bearer {{tokenAdmin}}
 # Cada servicio valida por sí mismo: estas peticiones no pasan por el Gateway.
 
 ### 18. Directo al servicio, sin token: 401
-GET {{urlAdminElectoral}}/api/elecciones/{{eleccion}}/centros
+GET {{urlAdminElectoral}}/api/v1/elecciones/{{eleccion}}/centros
 
 > {%
     client.test("Responde 401", () =>
@@ -263,7 +263,7 @@ GET {{urlAdminElectoral}}/api/elecciones/{{eleccion}}/centros
 %}
 
 ### 19. Directo al servicio, sin permiso (requiere el login de 01-acceso.http): 403
-GET {{urlAdminElectoral}}/api/elecciones/{{eleccion}}/centros
+GET {{urlAdminElectoral}}/api/v1/elecciones/{{eleccion}}/centros
 Authorization: Bearer {{token}}
 
 > {%

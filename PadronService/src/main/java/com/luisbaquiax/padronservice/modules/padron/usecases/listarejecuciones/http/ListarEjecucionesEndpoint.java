@@ -20,7 +20,7 @@ class ListarEjecucionesEndpoint {
 
     private final ListarEjecucionesUseCase useCase;
 
-    @GetMapping("/api/elecciones/{codigo}/empadronamiento/ejecuciones")
+    @GetMapping("/api/v1/elecciones/{codigo}/empadronamiento/ejecuciones")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Lista las ejecuciones de la SAGA con sus pasos y compensaciones")
     Pagina<ListarEjecucionesResponse> listar(

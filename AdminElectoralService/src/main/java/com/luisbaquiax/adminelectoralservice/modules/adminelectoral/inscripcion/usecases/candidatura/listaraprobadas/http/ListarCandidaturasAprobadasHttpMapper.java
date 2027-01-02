@@ -35,6 +35,6 @@ final class ListarCandidaturasAprobadasHttpMapper {
                         result.partido().id(),
                         result.partido().nombre(),
                         result.partido().siglas()),
-                "/api/archivos/" + result.fotografiaId());
+                "/api/v1/archivos/" + result.fotografiaId());
     }
 }

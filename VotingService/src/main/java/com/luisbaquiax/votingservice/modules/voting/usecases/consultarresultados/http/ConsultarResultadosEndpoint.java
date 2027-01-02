@@ -43,7 +43,7 @@ class ConsultarResultadosEndpoint {
      * cliente acepta cualquiera. Otro tipo responde 406 por {@code produces}.
      */
     @GetMapping(
-            value = "/api/elecciones/{codigo}/resultados",
+            value = "/api/v1/elecciones/{codigo}/resultados",
             produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_PDF_VALUE})
     @Operation(summary = "Resultados publicados en JSON, o en PDF si son definitivos")
     @SecurityRequirements

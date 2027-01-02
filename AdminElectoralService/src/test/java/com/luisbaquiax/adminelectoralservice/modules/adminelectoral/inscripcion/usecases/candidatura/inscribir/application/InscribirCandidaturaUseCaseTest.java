@@ -32,13 +32,11 @@ class InscribirCandidaturaUseCaseTest {
     private final InscribirCandidaturaValidator validator = new InscribirCandidaturaValidator(
             c.plazo,
             c.partidoPostulante,
-            c.noRepresentante,
             c.municipioConCentros,
             c.candidatoUnico,
             c.cargoDisponible);
     private final InscribirCandidaturaUseCase inscribir = new InscribirCandidaturaUseCase(
             e.elecciones,
-            c.municipioSegunCargo,
             validator,
             c.validadorCiudadano,
             e.archivos,

@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class EleccionesIT {
 
-    private static final String RUTA = "/api/elecciones";
+    private static final String RUTA = "/api/v1/elecciones";
     private static final String UNA = RUTA + "/EG-PRUEBA";
     private static final String CALENDARIO = """
             {"limitePartidos":"2027-02-01T00:00:00",
@@ -72,7 +72,7 @@ class EleccionesIT {
 
     @AfterEach
     void restablecerReloj() throws Exception {
-        admin(post("/api/clock/reset"), "").andExpect(status().isOk());
+        admin(post("/api/v1/clock/reset"), "").andExpect(status().isOk());
     }
 
     @Test
@@ -252,7 +252,7 @@ class EleccionesIT {
     }
 
     private void simular(String fecha) throws Exception {
-        admin(put("/api/clock"), "{\"dateTime\":\"%s\"}".formatted(fecha))
+        admin(put("/api/v1/clock"), "{\"dateTime\":\"%s\"}".formatted(fecha))
                 .andExpect(status().isOk());
     }
 

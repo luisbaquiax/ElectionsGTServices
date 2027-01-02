@@ -8,11 +8,9 @@ import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.comun.valida
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.application.port.out.ICandidaturaRepository;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.domain.models.Candidatura;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.helpers.DetalleCandidaturas;
-import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.validators.ReglaCandidatoNoRepresentante;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.validators.ReglaCandidatoUnico;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.validators.ReglaCargoDisponible;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.validators.ReglaMunicipioConCentros;
-import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.validators.ReglaMunicipioSegunCargo;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.validators.ReglaPartidoPostulante;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.validators.ReglaPlazoCandidaturas;
 import com.luisbaquiax.adminelectoralservice.modules.renap.application.api.CiudadanoResumen;
@@ -42,11 +40,8 @@ public class EscenarioCandidaturas {
     public final ValidadorCiudadano validadorCiudadano = new ValidadorCiudadano(ciudadanos);
     public final DetalleCandidaturas detalle =
             new DetalleCandidaturas(e.elecciones, e.partidos, e.revisiones);
-    public final ReglaMunicipioSegunCargo municipioSegunCargo = new ReglaMunicipioSegunCargo();
     public final ReglaPlazoCandidaturas plazo = new ReglaPlazoCandidaturas(e.reloj);
     public final ReglaPartidoPostulante partidoPostulante = new ReglaPartidoPostulante(e.partidos);
-    public final ReglaCandidatoNoRepresentante noRepresentante =
-            new ReglaCandidatoNoRepresentante();
     public final ReglaMunicipioConCentros municipioConCentros =
             new ReglaMunicipioConCentros(centros);
     public final ReglaCandidatoUnico candidatoUnico = new ReglaCandidatoUnico(candidaturas);

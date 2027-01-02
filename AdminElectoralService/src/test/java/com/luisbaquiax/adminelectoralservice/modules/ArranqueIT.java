@@ -60,7 +60,7 @@ class ArranqueIT {
 
     @Test
     void noPermiteSimularLaHoraSiNoSeActiva() throws Exception {
-        mockMvc.perform(get("/api/clock")
+        mockMvc.perform(get("/api/v1/clock")
                         .with(jwt().authorities(
                                 new SimpleGrantedAuthority("ROLE_ADMINISTRADOR_ELECTORAL"))))
                 .andExpect(status().isNotFound());

@@ -20,7 +20,7 @@ class ListarPadronEndpoint {
 
     private final ListarPadronUseCase useCase;
 
-    @GetMapping("/api/elecciones/{codigo}/padron")
+    @GetMapping("/api/v1/elecciones/{codigo}/padron")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Lista a los ciudadanos empadronados con su mesa")
     Pagina<ListarPadronResponse> listar(

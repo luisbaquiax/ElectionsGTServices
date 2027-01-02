@@ -4,7 +4,7 @@ import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.comun.valida
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.eleccion.application.port.out.IEleccionRepository;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.eleccion.domain.exceptions.ElectionNotFoundException;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.eleccion.domain.models.Eleccion;
-import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.candidatura.validators.ReglaMunicipioSegunCargo;
+import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.domain.models.Candidatura;
 import com.luisbaquiax.adminelectoralservice.modules.adminelectoral.inscripcion.usecases.solicitud.helpers.ArchivosSolicitud;
 import com.luisbaquiax.adminelectoralservice.modules.renap.application.api.CiudadanoResumen;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,6 @@ import org.springframework.stereotype.Service;
 public class InscribirCandidaturaUseCase {
 
     private final IEleccionRepository elecciones;
-    private final ReglaMunicipioSegunCargo municipioSegunCargo;
     private final InscribirCandidaturaValidator validator;
     private final ValidadorCiudadano validadorCiudadano;
     private final ArchivosSolicitud archivos;
@@ -28,7 +27,7 @@ public class InscribirCandidaturaUseCase {
 
     /** Sin @Transactional a propósito: RENAP y MinIO retendrían una conexión (ADR 0004). */
     public InscribirCandidaturaResult ejecutar(InscribirCandidaturaCommand command) {
-        municipioSegunCargo.validar(command.cargo(), command.municipio());
+        Candidatura.exigirMunicipioSegunCargo(command.cargo(), command.municipio());
         Eleccion eleccion = elecciones.buscar(command.eleccion())
                 .orElseThrow(ElectionNotFoundException::new);
         validator.validar(eleccion, command);

@@ -44,7 +44,7 @@ class TerritoriosIT {
         when(territorios.listarDepartamentos())
                 .thenReturn(List.of(new DepartamentoResumen("09", "Quetzaltenango")));
 
-        mockMvc.perform(get("/api/departamentos"))
+        mockMvc.perform(get("/api/v1/departamentos"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].codigo").value("09"))
                 .andExpect(jsonPath("$[0].nombre").value("Quetzaltenango"));
@@ -55,7 +55,7 @@ class TerritoriosIT {
         when(territorios.listarMunicipios("09"))
                 .thenReturn(List.of(new MunicipioResumen("0902", "Salcajá", "09")));
 
-        mockMvc.perform(get("/api/departamentos/09/municipios"))
+        mockMvc.perform(get("/api/v1/departamentos/09/municipios"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].codigo").value("0902"))
                 .andExpect(jsonPath("$[0].nombre").value("Salcajá"))
@@ -74,7 +74,7 @@ class TerritoriosIT {
         when(territorios.listarDepartamentos()).thenThrow(new ExternalServiceException(
                 "renap-no-disponible", "x", Duration.ofSeconds(7), null));
 
-        mockMvc.perform(get("/api/departamentos"))
+        mockMvc.perform(get("/api/v1/departamentos"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(header().string("Retry-After", "7"))
                 .andExpect(jsonPath("$.codigo").value("renap-no-disponible"));
@@ -82,8 +82,8 @@ class TerritoriosIT {
 
     @Test
     void soloAbreLasDosConsultas() throws Exception {
-        mockMvc.perform(post("/api/departamentos")).andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/departamentos/09")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/v1/departamentos")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/departamentos/09")).andExpect(status().isUnauthorized());
     }
 
     private void comprobarError(
@@ -93,7 +93,7 @@ class TerritoriosIT {
         // Una ruta distinta por caso: volver a programar la misma lanzaría el error anterior.
         when(territorios.listarMunicipios(String.valueOf(estado))).thenThrow(error);
 
-        mockMvc.perform(get("/api/departamentos/{codigo}/municipios", estado))
+        mockMvc.perform(get("/api/v1/departamentos/{codigo}/municipios", estado))
                 .andExpect(status().is(estado))
                 .andExpect(content().contentType(APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.codigo").value(error.getCode()));

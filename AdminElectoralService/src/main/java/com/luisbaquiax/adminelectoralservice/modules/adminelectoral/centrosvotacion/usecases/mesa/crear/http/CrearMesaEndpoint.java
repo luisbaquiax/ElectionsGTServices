@@ -21,7 +21,7 @@ class CrearMesaEndpoint {
 
     private final CrearMesaUseCase useCase;
 
-    @PostMapping("/api/elecciones/{codigo}/centros/{centro}/mesas")
+    @PostMapping("/api/v1/elecciones/{codigo}/centros/{centro}/mesas")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Crea una mesa en CONFIGURACION")

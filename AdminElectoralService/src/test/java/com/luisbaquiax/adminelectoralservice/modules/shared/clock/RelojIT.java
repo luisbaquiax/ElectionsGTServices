@@ -41,7 +41,7 @@ class RelojIT {
 
     @AfterEach
     void restablecer() throws Exception {
-        mockMvc.perform(post("/api/clock/reset").with(rol("ADMINISTRADOR_ELECTORAL")))
+        mockMvc.perform(post("/api/v1/clock/reset").with(rol("ADMINISTRADOR_ELECTORAL")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.simulated").value(false));
     }
@@ -63,7 +63,7 @@ class RelojIT {
         for (String fecha : List.of("2020-01-01T00:00:00", "2030-01-01T00:00:00")) {
             simular(fecha).andExpect(status().isOk());
 
-            mockMvc.perform(get("/api/clock")
+            mockMvc.perform(get("/api/v1/clock")
                             .header("Authorization", "Bearer " + TokensPrueba.administrador()))
                     .andExpect(status().isOk());
         }
@@ -73,7 +73,7 @@ class RelojIT {
     void rechazaFechasInvalidas() throws Exception {
         simular("2027-06-27T07:00:00Z").andExpect(status().isBadRequest());
         simular("mañana").andExpect(status().isBadRequest());
-        mockMvc.perform(put("/api/clock")
+        mockMvc.perform(put("/api/v1/clock")
                         .with(rol("ADMINISTRADOR_ELECTORAL"))
                         .contentType(APPLICATION_JSON)
                         .content("{}"))
@@ -83,13 +83,13 @@ class RelojIT {
 
     @Test
     void soloLoUsaElAdministrador() throws Exception {
-        mockMvc.perform(get("/api/clock")).andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/clock").with(rol("CIUDADANO")))
+        mockMvc.perform(get("/api/v1/clock")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/clock").with(rol("CIUDADANO")))
                 .andExpect(status().isForbidden());
     }
 
     private ResultActions simular(String fecha) throws Exception {
-        return mockMvc.perform(put("/api/clock")
+        return mockMvc.perform(put("/api/v1/clock")
                 .with(rol("ADMINISTRADOR_ELECTORAL"))
                 .contentType(APPLICATION_JSON)
                 .content("{\"dateTime\":\"%s\"}".formatted(fecha)));

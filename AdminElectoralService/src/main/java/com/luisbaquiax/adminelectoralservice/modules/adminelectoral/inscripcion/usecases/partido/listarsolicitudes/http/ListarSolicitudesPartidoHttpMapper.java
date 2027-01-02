@@ -24,7 +24,7 @@ final class ListarSolicitudesPartidoHttpMapper {
     }
 
     static ListarSolicitudesPartidoResponse aResponse(ListarSolicitudesPartidoResult result) {
-        String ruta = "/api/partidos/" + result.id();
+        String ruta = "/api/v1/partidos/" + result.id();
         return new ListarSolicitudesPartidoResponse(
                 result.id(),
                 result.eleccion(),

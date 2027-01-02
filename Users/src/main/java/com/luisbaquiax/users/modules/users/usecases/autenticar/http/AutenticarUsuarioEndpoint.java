@@ -18,7 +18,7 @@ class AutenticarUsuarioEndpoint {
 
     private final AutenticarUsuarioUseCase useCase;
 
-    @PostMapping("/api/auth/login")
+    @PostMapping("/api/v1/auth/login")
     @SecurityRequirements
     @Operation(summary = "Inicia sesión y devuelve un token Bearer")
     AutenticarUsuarioResponse autenticar(@Valid @RequestBody AutenticarUsuarioRequest request) {

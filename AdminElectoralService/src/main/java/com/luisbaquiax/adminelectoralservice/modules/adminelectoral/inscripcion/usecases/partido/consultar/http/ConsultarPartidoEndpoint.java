@@ -20,7 +20,7 @@ class ConsultarPartidoEndpoint {
 
     private final ConsultarPartidoUseCase useCase;
 
-    @GetMapping("/api/partidos/{id}")
+    @GetMapping("/api/v1/partidos/{id}")
     @Operation(summary = "Consulta un partido y su historial")
     ConsultarPartidoResponse consultar(
             @PathVariable("id") long id,

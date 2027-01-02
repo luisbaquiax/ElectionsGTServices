@@ -21,7 +21,7 @@ class DescargarLogotipoEndpoint {
 
     private final DescargarLogotipoUseCase useCase;
 
-    @GetMapping("/api/partidos/{id}/logotipo")
+    @GetMapping("/api/v1/partidos/{id}/logotipo")
     @Operation(summary = "Descarga el logotipo, aunque el partido no esté aprobado")
     ResponseEntity<byte[]> descargar(
             @PathVariable("id") long id,

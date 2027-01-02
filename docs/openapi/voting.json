@@ -17,7 +17,7 @@
     }
   ],
   "paths": {
-    "/api/clock/voting": {
+    "/api/v1/clock/voting": {
       "get": {
         "tags": [
           "Reloj de pruebas"
@@ -67,7 +67,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/votos": {
+    "/api/v1/elecciones/{codigo}/votos": {
       "post": {
         "tags": [
           "Votación"
@@ -108,7 +108,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/resultados/publicaciones": {
+    "/api/v1/elecciones/{codigo}/resultados/publicaciones": {
       "post": {
         "tags": [
           "Resultados"
@@ -149,7 +149,7 @@
         }
       }
     },
-    "/api/clock/voting/reset": {
+    "/api/v1/clock/voting/reset": {
       "post": {
         "tags": [
           "Reloj de pruebas"
@@ -170,7 +170,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/resultados": {
+    "/api/v1/elecciones/{codigo}/resultados": {
       "get": {
         "tags": [
           "Resultados"
@@ -266,7 +266,7 @@
         "security": []
       }
     },
-    "/api/elecciones/{codigo}/resultados/verificacion": {
+    "/api/v1/elecciones/{codigo}/resultados/verificacion": {
       "get": {
         "tags": [
           "Resultados"
@@ -319,7 +319,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/participacion": {
+    "/api/v1/elecciones/{codigo}/participacion": {
       "get": {
         "tags": [
           "Votación"
@@ -400,7 +400,7 @@
         "security": []
       }
     },
-    "/api/elecciones/{codigo}/papeleta": {
+    "/api/v1/elecciones/{codigo}/papeleta": {
       "get": {
         "tags": [
           "Votación"

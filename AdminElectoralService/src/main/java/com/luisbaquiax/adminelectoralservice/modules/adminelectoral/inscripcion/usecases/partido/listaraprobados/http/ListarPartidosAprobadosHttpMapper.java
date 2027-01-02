@@ -14,6 +14,6 @@ final class ListarPartidosAprobadosHttpMapper {
                 result.id(),
                 result.nombre(),
                 result.siglas(),
-                "/api/archivos/" + result.logotipoId());
+                "/api/v1/archivos/" + result.logotipoId());
     }
 }

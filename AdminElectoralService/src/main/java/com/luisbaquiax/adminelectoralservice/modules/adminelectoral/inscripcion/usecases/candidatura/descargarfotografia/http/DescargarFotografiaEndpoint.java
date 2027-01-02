@@ -21,7 +21,7 @@ class DescargarFotografiaEndpoint {
 
     private final DescargarFotografiaUseCase useCase;
 
-    @GetMapping("/api/candidaturas/{id}/fotografia")
+    @GetMapping("/api/v1/candidaturas/{id}/fotografia")
     @Operation(summary = "Descarga la fotografía, aunque la candidatura no esté aprobada")
     ResponseEntity<byte[]> descargar(
             @PathVariable("id") long id,

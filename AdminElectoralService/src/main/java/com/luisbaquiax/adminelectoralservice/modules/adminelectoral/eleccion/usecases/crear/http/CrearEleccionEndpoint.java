@@ -20,7 +20,7 @@ class CrearEleccionEndpoint {
 
     private final CrearEleccionUseCase useCase;
 
-    @PostMapping("/api/elecciones")
+    @PostMapping("/api/v1/elecciones")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Crea una elección en CONFIGURACION")

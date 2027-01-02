@@ -43,7 +43,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 abstract class EntornoSolicitudes {
 
-    static final String ELECCION = "/api/elecciones/" + DatosElectorales.CODIGO;
+    static final String ELECCION = "/api/v1/elecciones/" + DatosElectorales.CODIGO;
     static final String ANA = "1000000000101";
     static final String LUIS = "1000000000202";
     static final String CANDIDATO = "2000000000101";
@@ -172,7 +172,7 @@ abstract class EntornoSolicitudes {
 
     /** Ruta del último partido o de la última candidatura. */
     String ultima(String tabla, String recurso) {
-        return "/api/" + recurso + "/" + jdbc.queryForObject(
+        return "/api/v1/" + recurso + "/" + jdbc.queryForObject(
                 "select max(id) from adminelectoral." + tabla, Long.class);
     }
 

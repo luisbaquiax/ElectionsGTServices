@@ -25,7 +25,7 @@ class CorregirPartidoEndpoint {
     private final CorregirPartidoUseCase useCase;
 
     @PutMapping(
-            path = "/api/partidos/{id}",
+            path = "/api/v1/partidos/{id}",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('CIUDADANO')")
     @Operation(summary = "Corrige y reenvía un partido observado")

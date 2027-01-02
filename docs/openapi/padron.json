@@ -17,7 +17,7 @@
     }
   ],
   "paths": {
-    "/api/clock/padron": {
+    "/api/v1/clock/padron": {
       "get": {
         "tags": [
           "Reloj de pruebas"
@@ -67,7 +67,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/empadronamiento": {
+    "/api/v1/elecciones/{codigo}/empadronamiento": {
       "get": {
         "tags": [
           "Padrón"
@@ -127,7 +127,7 @@
         }
       }
     },
-    "/api/clock/padron/reset": {
+    "/api/v1/clock/padron/reset": {
       "post": {
         "tags": [
           "Reloj de pruebas"
@@ -148,7 +148,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/padron": {
+    "/api/v1/elecciones/{codigo}/padron": {
       "get": {
         "tags": [
           "Padrón"
@@ -237,7 +237,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/empadronamiento/solicitudes": {
+    "/api/v1/elecciones/{codigo}/empadronamiento/solicitudes": {
       "get": {
         "tags": [
           "Padrón"
@@ -271,7 +271,7 @@
         }
       }
     },
-    "/api/elecciones/{codigo}/empadronamiento/ejecuciones": {
+    "/api/v1/elecciones/{codigo}/empadronamiento/ejecuciones": {
       "get": {
         "tags": [
           "Padrón"

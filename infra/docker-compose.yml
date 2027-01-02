@@ -133,7 +133,7 @@ services:
 
   eureka-service:
     build: ../EurekaService
-    image: ${IMAGE_PREFIX:-electionsgt}/eureka-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-eureka-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-eureka
     restart: unless-stopped
     ports:
@@ -147,7 +147,7 @@ services:
 
   users-service:
     build: ../Users
-    image: ${IMAGE_PREFIX:-electionsgt}/users-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-users-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-users
     restart: unless-stopped
     environment:
@@ -177,7 +177,7 @@ services:
 
   admin-electoral-service:
     build: ../AdminElectoralService
-    image: ${IMAGE_PREFIX:-electionsgt}/admin-electoral-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-admin-electoral-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-admin-electoral
     restart: unless-stopped
     environment:
@@ -187,7 +187,7 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       MINIO_BUCKET: ${MINIO_BUCKET:-elections-gt}
-      # Solo para pruebas y la calificación: permite simular la fecha en /api/clock
+      # Solo para pruebas y la calificación: permite simular la fecha en /api/v1/clock
       RELOJ_CONFIGURABLE: ${RELOJ_CONFIGURABLE:-false}
     ports:
       - "8083:8083"
@@ -204,13 +204,13 @@ services:
 
   padron-service:
     build: ../PadronService
-    image: ${IMAGE_PREFIX:-electionsgt}/padron-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-padron-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-padron
     restart: unless-stopped
     environment:
       <<: [*service-environment, *renap-environment, *resilience-environment]
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_padron
-      # Solo para pruebas y la calificación: permite simular la fecha en /api/clock/padron
+      # Solo para pruebas y la calificación: permite simular la fecha en /api/v1/clock/padron
       RELOJ_CONFIGURABLE: ${RELOJ_CONFIGURABLE:-false}
       # "demo" hace fallar el padrón de los CUI indicados, para mostrar la compensación de la SAGA
       SPRING_PROFILES_ACTIVE: ${PADRON_PERFIL:-}
@@ -228,13 +228,13 @@ services:
 
   voting-service:
     build: ../VotingService
-    image: ${IMAGE_PREFIX:-electionsgt}/voting-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-voting-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-voting
     restart: unless-stopped
     environment:
       <<: *service-environment
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bd_voting
-      # Solo para pruebas y la calificación: permite simular la fecha en /api/clock/voting
+      # Solo para pruebas y la calificación: permite simular la fecha en /api/v1/clock/voting
       RELOJ_CONFIGURABLE: ${RELOJ_CONFIGURABLE:-false}
     ports:
       - "8085:8085"
@@ -249,7 +249,7 @@ services:
 
   notification-service:
     build: ../NotificationService
-    image: ${IMAGE_PREFIX:-electionsgt}/notification-service:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-notification-service:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-notification
     restart: unless-stopped
     environment:
@@ -279,7 +279,7 @@ services:
   # Solo espera a Eureka: si un servicio está caído, los demás siguen disponibles.
   gateway:
     build: ../Gateway
-    image: ${IMAGE_PREFIX:-electionsgt}/gateway:${IMAGE_TAG:-0.0.1}
+    image: ${IMAGE_PREFIX:-luisbaquiax}/electionsgt-gateway:${IMAGE_TAG:-1.0.0}
     container_name: electionsgt-gateway
     restart: unless-stopped
     environment:

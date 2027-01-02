@@ -22,7 +22,7 @@ class RevisarPartidoEndpoint {
 
     private final RevisarPartidoUseCase useCase;
 
-    @PostMapping("/api/partidos/{id}/revisiones")
+    @PostMapping("/api/v1/partidos/{id}/revisiones")
     @PreAuthorize("hasRole('REVISOR_ELECTORAL')")
     @Operation(summary = "Aprueba, observa o rechaza un partido pendiente")
     RevisarPartidoResponse revisar(

@@ -10,7 +10,7 @@ final class ConsultarCandidaturaHttpMapper {
     }
 
     static ConsultarCandidaturaResponse aResponse(ConsultarCandidaturaResult result) {
-        String ruta = "/api/candidaturas/" + result.id();
+        String ruta = "/api/v1/candidaturas/" + result.id();
         return new ConsultarCandidaturaResponse(
                 result.id(),
                 result.eleccion(),

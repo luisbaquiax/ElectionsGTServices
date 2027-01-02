@@ -118,7 +118,7 @@ class AccesoIT {
                 .andExpect(status().isConflict())
                 .andExpect(content().contentType(APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.codigo").value("cuenta-ya-registrada"))
-                .andExpect(jsonPath("$.instance").value("/api/auth/registro"))
+                .andExpect(jsonPath("$.instance").value("/api/v1/auth/registro"))
                 .andExpect(jsonPath("$.traceId").isNotEmpty());
     }
 
@@ -193,7 +193,7 @@ class AccesoIT {
 
     @Test
     void rechazaUnJsonIlegible() throws Exception {
-        mockMvc.perform(post("/api/auth/registro").contentType(APPLICATION_JSON).content("{"))
+        mockMvc.perform(post("/api/v1/auth/registro").contentType(APPLICATION_JSON).content("{"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("solicitud-invalida"));
     }
@@ -260,7 +260,7 @@ class AccesoIT {
     }
 
     private ResultActions registrar(String cui, String correo, String clave) throws Exception {
-        return mockMvc.perform(post("/api/auth/registro")
+        return mockMvc.perform(post("/api/v1/auth/registro")
                 .contentType(APPLICATION_JSON)
                 .content("""
                         {"cui":"%s","correo":"%s","contrasena":"%s"}
@@ -268,7 +268,7 @@ class AccesoIT {
     }
 
     private ResultActions login(String username, String clave) throws Exception {
-        return mockMvc.perform(post("/api/auth/login")
+        return mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(APPLICATION_JSON)
                 .content("""
                         {"username":"%s","contrasena":"%s"}
@@ -284,7 +284,7 @@ class AccesoIT {
     }
 
     private ResultActions consultarCon(String token) throws Exception {
-        return mockMvc.perform(get("/api/no-existe").header("Authorization", "Bearer " + token));
+        return mockMvc.perform(get("/api/v1/no-existe").header("Authorization", "Bearer " + token));
     }
 
     private String firmar(String emisor, Instant expira) {

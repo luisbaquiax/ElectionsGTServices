@@ -50,7 +50,7 @@ class DatosDemostracionIT {
     void lasCuentasPermitenIniciarSesion(String username, String clave, String rol)
             throws Exception {
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {"username":"%s","contrasena":"%s"}

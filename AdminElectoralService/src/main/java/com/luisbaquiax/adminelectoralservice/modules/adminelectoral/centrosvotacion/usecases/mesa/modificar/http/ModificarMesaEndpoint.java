@@ -19,7 +19,7 @@ class ModificarMesaEndpoint {
 
     private final ModificarMesaUseCase useCase;
 
-    @PutMapping("/api/elecciones/{codigo}/centros/{centro}/mesas/{mesa}")
+    @PutMapping("/api/v1/elecciones/{codigo}/centros/{centro}/mesas/{mesa}")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Modifica la capacidad de una mesa en CONFIGURACION")
     ModificarMesaResponse modificar(

@@ -20,7 +20,7 @@ class ListarCandidaturasAprobadasEndpoint {
 
     private final ListarCandidaturasAprobadasUseCase useCase;
 
-    @GetMapping("/api/elecciones/{codigo}/candidaturas")
+    @GetMapping("/api/v1/elecciones/{codigo}/candidaturas")
     @SecurityRequirements
     @Operation(summary = "Lista las candidaturas aprobadas")
     Pagina<ListarCandidaturasAprobadasResponse> listar(

@@ -20,7 +20,7 @@ class RegistrarCiudadanoEndpoint {
 
     private final RegistrarCiudadanoUseCase useCase;
 
-    @PostMapping("/api/auth/registro")
+    @PostMapping("/api/v1/auth/registro")
     @ResponseStatus(HttpStatus.CREATED)
     @SecurityRequirements
     @Operation(summary = "Registra la cuenta de un ciudadano habilitado en RENAP")

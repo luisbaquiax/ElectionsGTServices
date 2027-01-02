@@ -37,8 +37,8 @@ class ConfiguracionSeguridad {
     };
 
     private static final String[] RUTAS_DE_ACCESO = {
-            "/api/auth/registro",
-            "/api/auth/login"
+            "/api/v1/auth/registro",
+            "/api/v1/auth/login"
     };
 
     @Bean

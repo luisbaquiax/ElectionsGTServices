@@ -2,7 +2,7 @@
 # 05-partidos-candidaturas.http, que generan los eventos. Cada correo tarda unos segundos en salir.
 
 ### 1. Notificaciones recientes: 200
-GET {{baseUrl}}/api/notificaciones
+GET {{baseUrl}}/api/v1/notificaciones
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -13,7 +13,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 2. Enviadas: 200, guarda una
-GET {{baseUrl}}/api/notificaciones?estado=ENVIADA
+GET {{baseUrl}}/api/v1/notificaciones?estado=ENVIADA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -23,7 +23,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 3. Reintentar una ya enviada: 409
-POST {{baseUrl}}/api/notificaciones/{{notificacionId}}/reintentos
+POST {{baseUrl}}/api/v1/notificaciones/{{notificacionId}}/reintentos
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -34,7 +34,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 4. Pendientes, con sus intentos y el siguiente: 200
-GET {{baseUrl}}/api/notificaciones?estado=PENDIENTE
+GET {{baseUrl}}/api/v1/notificaciones?estado=PENDIENTE
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -43,7 +43,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 5. Fallidas: 200
-GET {{baseUrl}}/api/notificaciones?estado=FALLIDA
+GET {{baseUrl}}/api/v1/notificaciones?estado=FALLIDA
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -52,7 +52,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 6. Reintentar una que no existe: 404
-POST {{baseUrl}}/api/notificaciones/999999/reintentos
+POST {{baseUrl}}/api/v1/notificaciones/999999/reintentos
 Authorization: Bearer {{tokenAdmin}}
 
 > {%
@@ -63,7 +63,7 @@ Authorization: Bearer {{tokenAdmin}}
 %}
 
 ### 7. Un revisor no puede consultarlas: 403
-GET {{baseUrl}}/api/notificaciones
+GET {{baseUrl}}/api/v1/notificaciones
 Authorization: Bearer {{tokenRevisor}}
 
 > {%
@@ -74,7 +74,7 @@ Authorization: Bearer {{tokenRevisor}}
 %}
 
 ### 8. Sin token: 401
-GET {{baseUrl}}/api/notificaciones
+GET {{baseUrl}}/api/v1/notificaciones
 
 > {%
     client.test("Responde 401", () =>

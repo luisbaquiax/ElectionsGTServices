@@ -18,7 +18,7 @@ class ListarMunicipiosEndpoint {
 
     private final ListarMunicipiosUseCase listarMunicipios;
 
-    @GetMapping("/api/departamentos/{codigo}/municipios")
+    @GetMapping("/api/v1/departamentos/{codigo}/municipios")
     @SecurityRequirements
     @Operation(summary = "Lista los municipios de un departamento")
     List<ListarMunicipiosResponse> listar(@PathVariable("codigo") String codigo) {

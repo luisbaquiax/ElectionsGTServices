@@ -20,7 +20,7 @@ class VerificarResultadosEndpoint {
 
     private final VerificarResultadosUseCase verificarResultados;
 
-    @GetMapping("/api/elecciones/{codigo}/resultados/verificacion")
+    @GetMapping("/api/v1/elecciones/{codigo}/resultados/verificacion")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Compara los votos contados con las papeletas aceptadas")
     VerificarResultadosResponse verificar(

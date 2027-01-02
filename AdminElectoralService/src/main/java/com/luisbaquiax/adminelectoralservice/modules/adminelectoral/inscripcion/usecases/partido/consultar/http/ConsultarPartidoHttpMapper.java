@@ -10,7 +10,7 @@ final class ConsultarPartidoHttpMapper {
     }
 
     static ConsultarPartidoResponse aResponse(ConsultarPartidoResult result) {
-        String ruta = "/api/partidos/" + result.id();
+        String ruta = "/api/v1/partidos/" + result.id();
         return new ConsultarPartidoResponse(
                 result.id(),
                 result.eleccion(),

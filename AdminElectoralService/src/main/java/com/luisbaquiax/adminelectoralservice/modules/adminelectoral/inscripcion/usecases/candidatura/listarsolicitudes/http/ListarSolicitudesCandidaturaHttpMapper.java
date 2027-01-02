@@ -32,7 +32,7 @@ final class ListarSolicitudesCandidaturaHttpMapper {
 
     static ListarSolicitudesCandidaturaResponse aResponse(
             ListarSolicitudesCandidaturaResult result) {
-        String ruta = "/api/candidaturas/" + result.id();
+        String ruta = "/api/v1/candidaturas/" + result.id();
         return new ListarSolicitudesCandidaturaResponse(
                 result.id(),
                 result.eleccion(),

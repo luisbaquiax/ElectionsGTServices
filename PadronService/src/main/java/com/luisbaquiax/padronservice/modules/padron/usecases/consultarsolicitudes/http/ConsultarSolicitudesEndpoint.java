@@ -22,7 +22,7 @@ class ConsultarSolicitudesEndpoint {
 
     private final ConsultarSolicitudesUseCase useCase;
 
-    @GetMapping("/api/elecciones/{codigo}/empadronamiento/solicitudes")
+    @GetMapping("/api/v1/elecciones/{codigo}/empadronamiento/solicitudes")
     @PreAuthorize("hasRole('CIUDADANO')")
     @Operation(summary = "Lista las solicitudes de empadronamiento del ciudadano autenticado")
     List<ConsultarSolicitudesResponse> consultar(

@@ -20,7 +20,7 @@ class ConsultarOcupacionEndpoint {
 
     private final ConsultarOcupacionUseCase useCase;
 
-    @GetMapping("/api/elecciones/{codigo}/ocupacion")
+    @GetMapping("/api/v1/elecciones/{codigo}/ocupacion")
     @PreAuthorize("hasRole('ADMINISTRADOR_ELECTORAL')")
     @Operation(summary = "Ocupación por departamento, municipio, centro o mesa")
     Pagina<ConsultarOcupacionResponse> consultar(
